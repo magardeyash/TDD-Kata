@@ -17,5 +17,6 @@ export function createEventRouter(controller: EventController, tokenService: Tok
   router.get('/', auth, controller.list);
   router.post('/', auth, adminOnly, validateBody(createEventSchema), controller.create);
   router.put('/:id', auth, adminOnly, validateBody(updateEventSchema), controller.update);
+  router.delete('/:id', auth, adminOnly, controller.delete);
   return router;
 }
