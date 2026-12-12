@@ -19,7 +19,7 @@ This document records the stack choices and specification decisions for the Even
 ## 2. Specification & Domain Decisions
 
 1. **Database Engine & Concurrency (R7):**
-   Use Prisma with a file-based SQLite database (`DATABASE_URL="file:./dev.db"`). Concurrent bookings for the last seats are guarded inside a Prisma transaction using an atomic conditional update (`UPDATE Event SET seatsAvailable = seatsAvailable - ? WHERE id = ? AND seatsAvailable >= ?`) with a verified affected row count so seats can never be oversold.
+   Use Prisma with a file-based SQLite database (`DATABASE_URL="file:./dev.db"`). Concurrent bookings for the last seats are guarded inside a Prisma transaction using an atomic conditional update (`UPDATE Event SET seatsAvailable = seatsAvailable - ? WHERE id = ? AND seatsAvailable >= ?`) with a verified affected row count so seats can never be oversold. `PrismaTransactionRunner` (`backend/src/repositories/transaction-runner.ts`) serializes in-process SQLite write transactions and retries transient SQLite lock/timeout errors (`P1008`, `P2028`, `P2034`, `P2010`), preventing `SQLITE_BUSY` 500s under high parallel load while preserving DB-level atomicity.
 
 2. **Money Representation & Currency:**
    Store `ticketPrice` and `totalPrice` as `Decimal` / `NUMERIC(10, 2)` in the database (never floating-point). Accept and return standard major units (e.g., `500` or `500.00`) in JSON API payloads so `totalPrice = ticketPrice * tickets` works directly. Display the `₹` currency symbol consistently in the UI.
