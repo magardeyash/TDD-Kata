@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ConflictError } from '../../src/domain/errors';
+import { ConflictError, NotFoundError } from '../../src/domain/errors';
 import { EventService } from '../../src/services/event.service';
 import { FakeClock } from '../helpers/fake-clock';
 import { FakeEventRepository } from '../helpers/fake-event-repo';
@@ -110,5 +110,14 @@ describe('EventService', () => {
     const updatedA = await service.update(eventA.id, { eventCode: 'code-a', name: 'Renamed A' });
     expect(updatedA.eventCode).toBe('code-a');
     expect(updatedA.name).toBe('Renamed A');
+  });
+
+  it('throws NotFoundError when updating an unknown event id', async () => {
+    const eventRepo = new FakeEventRepository();
+    const service = new EventService(eventRepo);
+
+    await expect(service.update('non-existent-id', { name: 'New Name' })).rejects.toThrow(
+      NotFoundError,
+    );
   });
 });
