@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ConflictError, ValidationError } from '../../src/domain/errors';
+import { ConflictError, NotFoundError, ValidationError } from '../../src/domain/errors';
 import { BookingService } from '../../src/services/booking.service';
 import { buildCreateEventInput } from '../helpers/factories';
 import { FakeBookingRepository } from '../helpers/fake-booking-repo';
@@ -122,5 +122,11 @@ describe('BookingService', () => {
     expect((await eventRepo.findById(futureEvent.id))?.seatsAvailable).toBe(3);
     expect((await eventRepo.findById(pastEvent.id))?.seatsAvailable).toBe(5);
     expect(bookingRepo.getAll()).toHaveLength(0);
+  });
+
+  it('throws NotFoundError when event does not exist', async () => {
+    await expect(
+      service.book({ userId: 'user-1', eventId: 'missing-event', tickets: 1 }),
+    ).rejects.toThrow(NotFoundError);
   });
 });
