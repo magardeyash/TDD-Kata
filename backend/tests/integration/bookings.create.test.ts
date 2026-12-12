@@ -155,4 +155,41 @@ describe('POST /api/events/:id/book', () => {
     expect(missingRes.status).toBe(404);
     expect(missingRes.body.error.code).toBe('EVENT_NOT_FOUND');
   });
+
+  it('booking the last seats makes the next booking fail as sold out', async () => {
+    const app = createApp();
+    const adminAuth = authHeaderFor('ADMIN');
+
+    const registerRes = await request(app).post('/api/auth/register').send({
+      name: 'Dave',
+      email: 'dave@example.com',
+      password: 'Password123!',
+    });
+    const userAuth = authHeaderFor('USER', registerRes.body.id as string);
+
+    const eventRes = await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'BOOK-LAST',
+          seatsAvailable: 2,
+          startsAt: '2099-08-20T09:00:00.000Z',
+        }),
+      );
+    const eventId = eventRes.body.id as string;
+
+    const first = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('Authorization', userAuth)
+      .send({ tickets: 2 });
+    expect(first.status).toBe(201);
+
+    const second = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('Authorization', userAuth)
+      .send({ tickets: 1 });
+    expect(second.status).toBe(409);
+    expect(second.body.error.code).toBe('INSUFFICIENT_SEATS');
+  });
 });
