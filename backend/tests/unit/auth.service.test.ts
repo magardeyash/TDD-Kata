@@ -98,4 +98,28 @@ describe('AuthService', () => {
       createdAt: expect.any(Date),
     });
   });
+
+  it('logs in with valid credentials and returns token and public user', async () => {
+    const userRepo = new FakeUserRepository();
+    const service = new AuthService(
+      userRepo,
+      new FakePasswordHasher(),
+      new FakeTokenService(),
+    );
+
+    const registered = await service.register({
+      name: 'Alice',
+      email: 'alice@example.com',
+      password: 'Password123!',
+    });
+
+    const result = await service.login({
+      email: 'ALICE@example.com',
+      password: 'Password123!',
+    });
+
+    expect(result.token).toBe(`token:${registered.id}:USER`);
+    expect(result.user).toEqual(registered);
+    expect('passwordHash' in result.user).toBe(false);
+  });
 });
