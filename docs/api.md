@@ -52,3 +52,84 @@ Authenticates a user and returns a signed JWT.
 - `200 OK` — `{ "token": "<jwt>", "user": { ... } }`.
 - `400 Bad Request` — `VALIDATION_ERROR` with field-level `details`.
 - `401 Unauthorized` — `INVALID_CREDENTIALS` for unknown email or wrong password.
+
+## Events
+
+### `POST /api/events` (`ADMIN` only)
+
+Creates a new event.
+
+**Request Body:**
+
+```json
+{
+  "eventCode": "CONCERT-101",
+  "name": "Indie Live",
+  "venue": "Pune Amphitheatre",
+  "category": "concert",
+  "startsAt": "2027-11-01T18:30:00.000Z",
+  "ticketPrice": 999.5,
+  "seatsAvailable": 120
+}
+```
+
+**Responses:**
+- `201 Created` — Created event object.
+- `400 Bad Request` — `VALIDATION_ERROR` (negative price, non-integer/negative seats, unknown category, invalid ISO 8601 `startsAt`, missing fields).
+- `401 Unauthorized` — Missing or invalid JWT.
+- `403 Forbidden` — Caller does not have `ADMIN` role.
+- `409 Conflict` — `EVENT_CODE_ALREADY_EXISTS` (case-insensitive).
+
+### `GET /api/events` (authenticated)
+
+Returns a plain JSON array (`[...]`) of upcoming events (`startsAt > now`), sorted by `startsAt` ascending.
+
+**Query Parameters (optional):**
+- `limit` — Integer `>= 1`
+- `offset` — Integer `>= 0`
+
+**Responses:**
+- `200 OK` — Array of upcoming event objects.
+- `400 Bad Request` — `VALIDATION_ERROR` if `limit` or `offset` is invalid.
+- `401 Unauthorized` — Missing or invalid JWT.
+
+### `PUT /api/events/:id` (`ADMIN` only)
+
+Updates provided fields of an existing event. `seatsAvailable` cannot be modified directly via this endpoint and is stripped from the payload.
+
+**Responses:**
+- `200 OK` — Updated event object.
+- `400 Bad Request` — `VALIDATION_ERROR`.
+- `401 Unauthorized` — Missing or invalid JWT.
+- `403 Forbidden` — Caller does not have `ADMIN` role.
+- `404 Not Found` — `EVENT_NOT_FOUND`.
+- `409 Conflict` — `EVENT_CODE_ALREADY_EXISTS` when changing `eventCode` to one owned by another event.
+
+### `DELETE /api/events/:id` (`ADMIN` only)
+
+Deletes an event by ID.
+
+**Responses:**
+- `204 No Content` — Event deleted.
+- `401 Unauthorized` — Missing or invalid JWT.
+- `403 Forbidden` — Caller does not have `ADMIN` role.
+- `404 Not Found` — `EVENT_NOT_FOUND`.
+
+### `POST /api/events/:id/add-seats` (`ADMIN` only)
+
+Increments `seatsAvailable` by a positive integer `seats`.
+
+**Request Body:**
+
+```json
+{
+  "seats": 25
+}
+```
+
+**Responses:**
+- `200 OK` — Updated event object with incremented `seatsAvailable`.
+- `400 Bad Request` — `VALIDATION_ERROR` (`seats` must be an integer `>= 1`).
+- `401 Unauthorized` — Missing or invalid JWT.
+- `403 Forbidden` — Caller does not have `ADMIN` role.
+- `404 Not Found` — `EVENT_NOT_FOUND`.
