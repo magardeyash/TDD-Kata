@@ -1,4 +1,5 @@
-import { ConflictError, ValidationError } from './errors';
+import { Booking } from './booking';
+import { ConflictError, ForbiddenError, ValidationError } from './errors';
 
 /**
  * Domain rules for event ticket booking.
@@ -29,4 +30,22 @@ export function assertEventBookable(startsAt: Date, now: Date): void {
  */
 export function calculateBookingTotal(ticketPrice: number, tickets: number): number {
   return Number((ticketPrice * tickets).toFixed(2));
+}
+
+/**
+ * Validates ownership, confirmed status, and pre-start timing before cancellation (R5).
+ */
+export function assertBookingCancellable(
+  booking: Pick<Booking, 'userId' | 'status'>,
+  userId: string,
+  eventStartsAt: Date,
+  now: Date,
+): void {
+  if (booking.userId !== userId) {
+    throw new ForbiddenError('You can only cancel your own bookings');
+  }
+  if (booking.status === 'cancelled') {
+    throw new ConflictError('Booking is already cancelled', 'BOOKING_ALREADY_CANCELLED');
+  }
+  assertEventBookable(eventStartsAt, now);
 }
