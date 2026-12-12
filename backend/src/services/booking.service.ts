@@ -1,4 +1,5 @@
 import { Booking, BookingWithEvent } from '../domain/booking';
+import { ForbiddenError } from '../domain/errors';
 import { BookingRepository } from '../repositories/booking.repository';
 import { EventRepository } from '../repositories/event.repository';
 import { Clock, SystemClock } from '../utils/clock';
@@ -38,8 +39,11 @@ export class BookingService {
     return this.bookings.findByUserId(userId);
   }
 
-  async cancel(bookingId: string, _userId: string): Promise<Booking> {
+  async cancel(bookingId: string, userId: string): Promise<Booking> {
     const booking = await this.bookings.findById(bookingId);
+    if (booking && booking.userId !== userId) {
+      throw new ForbiddenError('You can only cancel your own bookings');
+    }
     const cancelled = await this.bookings.markCancelled(bookingId, this.clock.now());
     if (booking) {
       await this.events.addSeats(booking.eventId, booking.tickets);
