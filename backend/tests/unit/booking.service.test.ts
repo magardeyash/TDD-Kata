@@ -64,4 +64,26 @@ describe('BookingService', () => {
 
     expect(booking.totalPrice).toBe(999);
   });
+
+  it('keeps old booking totalPrice unchanged after event ticketPrice is updated (R4)', async () => {
+    const event = await eventRepo.create({
+      ...buildCreateEventInput({
+        startsAt: '2027-08-20T09:00:00.000Z',
+        ticketPrice: 500,
+        seatsAvailable: 10,
+      }),
+      startsAt: new Date('2027-08-20T09:00:00.000Z'),
+    });
+
+    const booking = await service.book({
+      userId: 'user-1',
+      eventId: event.id,
+      tickets: 2,
+    });
+
+    await eventRepo.update(event.id, { ticketPrice: 1200 });
+
+    const stored = bookingRepo.getAll().find((b) => b.id === booking.id);
+    expect(stored?.totalPrice).toBe(1000);
+  });
 });
