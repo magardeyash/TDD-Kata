@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ConflictError, ValidationError } from '../../src/domain/errors';
-import { validateTicketCount } from '../../src/domain/booking-rules';
+import { assertEventBookable, validateTicketCount } from '../../src/domain/booking-rules';
 
 describe('booking-rules', () => {
   describe('validateTicketCount', () => {
@@ -25,6 +25,19 @@ describe('booking-rules', () => {
 
     it('accepts booking exactly the remaining seats (boundary)', () => {
       expect(() => validateTicketCount(3, 3)).not.toThrow();
+    });
+  });
+
+  describe('assertEventBookable', () => {
+    it('rejects past or equal-to-now event start times (R3)', () => {
+      const now = new Date('2026-06-01T10:00:00.000Z');
+      const past = new Date('2026-06-01T09:59:59.000Z');
+      const equal = new Date('2026-06-01T10:00:00.000Z');
+      const future = new Date('2026-06-01T10:00:01.000Z');
+
+      expect(() => assertEventBookable(past, now)).toThrow(ConflictError);
+      expect(() => assertEventBookable(equal, now)).toThrow(ConflictError);
+      expect(() => assertEventBookable(future, now)).not.toThrow();
     });
   });
 });

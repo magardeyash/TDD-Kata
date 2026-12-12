@@ -17,3 +17,7 @@ export function validateTicketCount(tickets: unknown, seatsAvailable: number): v
     throw new ConflictError(message, 'INSUFFICIENT_SEATS');
   }
 }
+
+export function assertEventBookable(_startsAt: Date, _now: Date): void {
+  // minimal stub for RED test
+}
