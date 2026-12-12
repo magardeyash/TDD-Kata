@@ -7,9 +7,9 @@ export interface AuthenticatedRequest extends Request {
 }
 
 /**
- * Middleware that extracts a Bearer token from the Authorization header.
+ * Middleware that extracts and verifies a Bearer JWT, attaching `req.user` on success.
  */
-export function authenticate(_tokenService: TokenService) {
+export function authenticate(tokenService: TokenService) {
   return (req: AuthenticatedRequest, _res: Response, next: NextFunction): void => {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -17,6 +17,17 @@ export function authenticate(_tokenService: TokenService) {
       return;
     }
 
-    next();
+    const token = authHeader.slice('Bearer '.length).trim();
+    if (!token) {
+      next(new UnauthorizedError('Missing authentication token'));
+      return;
+    }
+
+    try {
+      req.user = tokenService.verify(token);
+      next();
+    } catch (error) {
+      next(error);
+    }
   };
 }
