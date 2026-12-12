@@ -93,6 +93,24 @@ Returns a plain JSON array (`[...]`) of upcoming events (`startsAt > now`), sort
 - `400 Bad Request` — `VALIDATION_ERROR` if `limit` or `offset` is invalid.
 - `401 Unauthorized` — Missing or invalid JWT.
 
+### `GET /api/events/search` (authenticated)
+
+Searches upcoming events (`startsAt > now`) using optional combinable query parameters (AND semantics), sorted by `startsAt` ascending. Past events are always excluded.
+
+**Query Parameters (all optional):**
+- `name` — Case-insensitive partial match on event name
+- `venue` — Case-insensitive partial match on venue
+- `category` — Exact match (`concert` | `conference` | `sports` | `theatre`)
+- `dateFrom` — Inclusive lower bound on `startsAt` (ISO 8601 datetime with offset)
+- `dateTo` — Inclusive upper bound on `startsAt` (ISO 8601 datetime with offset)
+- `minPrice` — Inclusive lower bound on `ticketPrice` (`>= 0`)
+- `maxPrice` — Inclusive upper bound on `ticketPrice` (`>= 0`)
+
+**Responses:**
+- `200 OK` — Array of matching upcoming event objects (`[]` if none match).
+- `400 Bad Request` — `VALIDATION_ERROR` for invalid types/formats, unknown category, `dateFrom > dateTo`, or `minPrice > maxPrice`.
+- `401 Unauthorized` — Missing or invalid JWT.
+
 ### `PUT /api/events/:id` (`ADMIN` only)
 
 Updates provided fields of an existing event. `seatsAvailable` cannot be modified directly via this endpoint and is stripped from the payload.
