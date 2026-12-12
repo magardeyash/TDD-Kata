@@ -1,11 +1,13 @@
 import { z } from 'zod';
 
+export const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
+
 export const createEventSchema = z.object({
   eventCode: z.string().trim().min(1, 'Event code is required'),
   name: z.string().trim().min(1, 'Event name is required'),
   venue: z.string().trim().min(1, 'Venue is required'),
-  category: z.string().trim().min(1, 'Category is required'),
-  startsAt: z.string().min(1, 'Start date is required'),
+  category: z.enum(EVENT_CATEGORIES),
+  startsAt: z.iso.datetime({ offset: true, message: 'startsAt must be a valid ISO 8601 datetime' }),
   ticketPrice: z.number().nonnegative('Ticket price cannot be negative'),
   seatsAvailable: z
     .number()
