@@ -196,4 +196,67 @@ describe('GET /api/events/search', () => {
     expect(both.status).toBe(200);
     expect(both.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['DATE-2']);
   });
+
+  it('filters by minPrice only, maxPrice only, and both with inclusive edges', async () => {
+    const app = createApp();
+    const adminAuth = authHeaderFor('ADMIN');
+    const userAuth = authHeaderFor('USER');
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'PRICE-1',
+          ticketPrice: 500,
+          startsAt: '2099-05-01T10:00:00.000Z',
+        }),
+      );
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'PRICE-2',
+          ticketPrice: 1000,
+          startsAt: '2099-06-01T10:00:00.000Z',
+        }),
+      );
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'PRICE-3',
+          ticketPrice: 2000,
+          startsAt: '2099-07-01T10:00:00.000Z',
+        }),
+      );
+
+    const minOnly = await request(app)
+      .get('/api/events/search?minPrice=1000')
+      .set('Authorization', userAuth);
+    expect(minOnly.status).toBe(200);
+    expect(minOnly.body.map((e: { eventCode: string }) => e.eventCode)).toEqual([
+      'PRICE-2',
+      'PRICE-3',
+    ]);
+
+    const maxOnly = await request(app)
+      .get('/api/events/search?maxPrice=1000')
+      .set('Authorization', userAuth);
+    expect(maxOnly.status).toBe(200);
+    expect(maxOnly.body.map((e: { eventCode: string }) => e.eventCode)).toEqual([
+      'PRICE-1',
+      'PRICE-2',
+    ]);
+
+    const both = await request(app)
+      .get('/api/events/search?minPrice=1000&maxPrice=1000')
+      .set('Authorization', userAuth);
+    expect(both.status).toBe(200);
+    expect(both.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['PRICE-2']);
+  });
 });
