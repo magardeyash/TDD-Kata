@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ConflictError } from '../../src/domain/errors';
 import { EventService } from '../../src/services/event.service';
+import { FakeClock } from '../helpers/fake-clock';
 import { FakeEventRepository } from '../helpers/fake-event-repo';
 import { buildCreateEventInput } from '../helpers/factories';
 
@@ -46,5 +47,27 @@ describe('EventService', () => {
     ).rejects.toThrow(ConflictError);
 
     expect(eventRepo.getAll()).toHaveLength(1);
+  });
+
+  it('lists only future events sorted by startsAt ascending using Clock (R9)', async () => {
+    const eventRepo = new FakeEventRepository();
+    const clock = new FakeClock(new Date('2026-06-01T10:00:00.000Z'));
+    const service = new EventService(eventRepo, clock);
+
+    await service.create(
+      buildCreateEventInput({ eventCode: 'PAST-1', startsAt: '2026-05-01T10:00:00.000Z' }),
+    );
+    await service.create(
+      buildCreateEventInput({ eventCode: 'NOW-1', startsAt: '2026-06-01T10:00:00.000Z' }),
+    );
+    const later = await service.create(
+      buildCreateEventInput({ eventCode: 'FUT-2', startsAt: '2026-08-01T10:00:00.000Z' }),
+    );
+    const earlier = await service.create(
+      buildCreateEventInput({ eventCode: 'FUT-1', startsAt: '2026-07-01T10:00:00.000Z' }),
+    );
+
+    const upcoming = await service.listUpcoming();
+    expect(upcoming.map((e) => e.id)).toEqual([earlier.id, later.id]);
   });
 });

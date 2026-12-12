@@ -1,6 +1,7 @@
 import { ConflictError } from '../domain/errors';
 import { Event, EventCategory } from '../domain/event';
 import { EventRepository } from '../repositories/event.repository';
+import { Clock, SystemClock } from '../utils/clock';
 
 export interface CreateEventInput {
   eventCode: string;
@@ -16,7 +17,18 @@ export interface CreateEventInput {
  * Application service handling event lifecycle operations.
  */
 export class EventService {
-  constructor(private readonly events: EventRepository) {}
+  constructor(
+    private readonly events: EventRepository,
+    private readonly clock: Clock = new SystemClock(),
+  ) {}
+
+  /**
+   * Lists upcoming events sorted by startsAt ascending (R9).
+   */
+  async listUpcoming(_options?: { limit?: number; offset?: number }): Promise<Event[]> {
+    void this.clock;
+    return [];
+  }
 
   /**
    * Creates a new event after verifying eventCode uniqueness (R1).
