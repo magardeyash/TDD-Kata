@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ForbiddenError } from '../../src/domain/errors';
+import { ConflictError, ForbiddenError } from '../../src/domain/errors';
 import { BookingService } from '../../src/services/booking.service';
 import { buildCreateEventInput } from '../helpers/factories';
 import { FakeBookingRepository } from '../helpers/fake-booking-repo';
@@ -79,5 +79,25 @@ describe('BookingService.cancel', () => {
 
     await expect(service.cancel(booking.id, 'user-2')).rejects.toThrow(ForbiddenError);
     expect((await eventRepo.findById(event.id))?.seatsAvailable).toBe(7);
+  });
+
+  it('rejects cancelling twice and restores seats only once', async () => {
+    const event = await eventRepo.create({
+      ...buildCreateEventInput({
+        startsAt: '2027-08-20T09:00:00.000Z',
+        seatsAvailable: 10,
+      }),
+      startsAt: new Date('2027-08-20T09:00:00.000Z'),
+    });
+
+    const booking = await service.book({
+      userId: 'user-1',
+      eventId: event.id,
+      tickets: 3,
+    });
+
+    await service.cancel(booking.id, 'user-1');
+    await expect(service.cancel(booking.id, 'user-1')).rejects.toThrow(ConflictError);
+    expect((await eventRepo.findById(event.id))?.seatsAvailable).toBe(10);
   });
 });
