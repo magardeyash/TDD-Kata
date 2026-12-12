@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createEventSchema } from '../../src/schemas/event.schemas';
+import { createEventSchema, updateEventSchema } from '../../src/schemas/event.schemas';
 
 const validPayload = {
   eventCode: 'CONCERT-2027',
@@ -82,6 +82,21 @@ describe('Event schemas', () => {
           startsAt: '2027-99-99T00:00:00.000Z',
         }).success,
       ).toBe(false);
+    });
+  });
+
+  describe('updateEventSchema', () => {
+    it('strips seatsAvailable so it cannot be modified directly', () => {
+      const parsed = updateEventSchema.safeParse({
+        name: 'Updated Name',
+        seatsAvailable: 999,
+      });
+
+      expect(parsed.success).toBe(true);
+      if (parsed.success) {
+        expect('seatsAvailable' in parsed.data).toBe(false);
+        expect(parsed.data.name).toBe('Updated Name');
+      }
     });
   });
 });
