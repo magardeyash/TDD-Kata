@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ConflictError } from '../../src/domain/errors';
+import { ConflictError, UnauthorizedError } from '../../src/domain/errors';
 import { AuthService } from '../../src/services/auth.service';
 import { PasswordHasher } from '../../src/utils/password-hasher';
 import { TokenPayload, TokenService } from '../../src/utils/token-service';
@@ -121,5 +121,43 @@ describe('AuthService', () => {
     expect(result.token).toBe(`token:${registered.id}:USER`);
     expect(result.user).toEqual(registered);
     expect('passwordHash' in result.user).toBe(false);
+  });
+
+  it('rejects wrong password and unknown email with the same generic error', async () => {
+    const userRepo = new FakeUserRepository();
+    const service = new AuthService(
+      userRepo,
+      new FakePasswordHasher(),
+      new FakeTokenService(),
+    );
+
+    await service.register({
+      name: 'Alice',
+      email: 'alice@example.com',
+      password: 'Password123!',
+    });
+
+    let unknownEmailError: unknown;
+    try {
+      await service.login({ email: 'unknown@example.com', password: 'Password123!' });
+    } catch (err) {
+      unknownEmailError = err;
+    }
+
+    let wrongPasswordError: unknown;
+    try {
+      await service.login({ email: 'alice@example.com', password: 'WrongPassword!' });
+    } catch (err) {
+      wrongPasswordError = err;
+    }
+
+    expect(unknownEmailError).toBeInstanceOf(UnauthorizedError);
+    expect(wrongPasswordError).toBeInstanceOf(UnauthorizedError);
+    expect((unknownEmailError as UnauthorizedError).code).toBe(
+      (wrongPasswordError as UnauthorizedError).code,
+    );
+    expect((unknownEmailError as UnauthorizedError).message).toBe(
+      (wrongPasswordError as UnauthorizedError).message,
+    );
   });
 });
