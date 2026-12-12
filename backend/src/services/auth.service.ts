@@ -1,5 +1,6 @@
 import { ConflictError } from '../domain/errors';
-import { PublicUser, toPublicUser, User, UserRole } from '../domain/user';
+import { PublicUser, toPublicUser } from '../domain/user';
+import { UserRepository } from '../repositories/user.repository';
 import { PasswordHasher } from '../utils/password-hasher';
 import { TokenService } from '../utils/token-service';
 
@@ -9,22 +10,12 @@ export interface RegisterInput {
   password: string;
 }
 
-interface UserStore {
-  findByEmail(email: string): Promise<User | null>;
-  create(input: {
-    name: string;
-    email: string;
-    passwordHash: string;
-    role?: UserRole;
-  }): Promise<User>;
-}
-
 /**
  * Application service handling user registration and authentication.
  */
 export class AuthService {
   constructor(
-    private readonly users: UserStore,
+    private readonly users: UserRepository,
     private readonly passwordHasher: PasswordHasher,
     private readonly tokenService: TokenService,
   ) {}

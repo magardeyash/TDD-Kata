@@ -1,36 +1,21 @@
-export type UserRole = 'USER' | 'ADMIN';
+import { User } from '../../src/domain/user';
+import { CreateUserData, UserRepository } from '../../src/repositories/user.repository';
 
-export interface StoredUser {
-  id: string;
-  name: string;
-  email: string;
-  passwordHash: string;
-  role: UserRole;
-  createdAt: Date;
-}
-
-export interface CreateUserInput {
-  name: string;
-  email: string;
-  passwordHash: string;
-  role?: UserRole;
-}
-
-export class FakeUserRepository {
-  private users: StoredUser[] = [];
+export class FakeUserRepository implements UserRepository {
+  private users: User[] = [];
   private nextId = 1;
 
-  async findByEmail(email: string): Promise<StoredUser | null> {
+  async findByEmail(email: string): Promise<User | null> {
     const normalized = email.trim().toLowerCase();
     return this.users.find((user) => user.email === normalized) ?? null;
   }
 
-  async findById(id: string): Promise<StoredUser | null> {
+  async findById(id: string): Promise<User | null> {
     return this.users.find((user) => user.id === id) ?? null;
   }
 
-  async create(input: CreateUserInput): Promise<StoredUser> {
-    const user: StoredUser = {
+  async create(input: CreateUserData): Promise<User> {
+    const user: User = {
       id: `user-${this.nextId++}`,
       name: input.name,
       email: input.email,
@@ -42,7 +27,7 @@ export class FakeUserRepository {
     return user;
   }
 
-  getAll(): StoredUser[] {
+  getAll(): User[] {
     return [...this.users];
   }
 }
