@@ -100,4 +100,25 @@ describe('BookingService.cancel', () => {
     await expect(service.cancel(booking.id, 'user-1')).rejects.toThrow(ConflictError);
     expect((await eventRepo.findById(event.id))?.seatsAvailable).toBe(10);
   });
+
+  it('rejects cancelling once the event has started', async () => {
+    const startsAt = new Date('2026-06-10T18:00:00.000Z');
+    const event = await eventRepo.create({
+      ...buildCreateEventInput({
+        startsAt: startsAt.toISOString(),
+        seatsAvailable: 10,
+      }),
+      startsAt,
+    });
+
+    const booking = await service.book({
+      userId: 'user-1',
+      eventId: event.id,
+      tickets: 2,
+    });
+
+    clock.setNow(startsAt);
+    await expect(service.cancel(booking.id, 'user-1')).rejects.toThrow(ConflictError);
+    expect((await eventRepo.findById(event.id))?.seatsAvailable).toBe(8);
+  });
 });
