@@ -1,7 +1,7 @@
 import { Event as PrismaEvent, Prisma, PrismaClient } from '@prisma/client';
 import { ConflictError } from '../domain/errors';
 import { Event, EventCategory } from '../domain/event';
-import { CreateEventData, EventRepository } from './event.repository';
+import { CreateEventData, EventRepository, ListUpcomingOptions } from './event.repository';
 
 function toDomainEvent(record: PrismaEvent): Event {
   return {
@@ -40,6 +40,16 @@ export class PrismaEventRepository implements EventRepository {
       where: { id },
     });
     return record ? toDomainEvent(record) : null;
+  }
+
+  async findUpcoming(now: Date, options?: ListUpcomingOptions): Promise<Event[]> {
+    const records = await this.prisma.event.findMany({
+      where: { startsAt: { gt: now } },
+      orderBy: { startsAt: 'asc' },
+      take: options?.limit,
+      skip: options?.offset,
+    });
+    return records.map(toDomainEvent);
   }
 
   async create(input: CreateEventData): Promise<Event> {

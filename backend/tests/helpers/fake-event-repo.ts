@@ -1,5 +1,9 @@
 import { Event, EventCategory } from '../../src/domain/event';
-import { CreateEventData, EventRepository } from '../../src/repositories/event.repository';
+import {
+  CreateEventData,
+  EventRepository,
+  ListUpcomingOptions,
+} from '../../src/repositories/event.repository';
 
 export interface CreateEventInput {
   eventCode: string;
@@ -24,6 +28,16 @@ export class FakeEventRepository implements EventRepository {
 
   async findById(id: string): Promise<Event | null> {
     return this.events.find((event) => event.id === id) ?? null;
+  }
+
+  async findUpcoming(now: Date, options?: ListUpcomingOptions): Promise<Event[]> {
+    const sorted = this.events
+      .filter((event) => event.startsAt.getTime() > now.getTime())
+      .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+
+    const start = options?.offset ?? 0;
+    const end = options?.limit !== undefined ? start + options.limit : undefined;
+    return sorted.slice(start, end);
   }
 
   async create(input: CreateEventData): Promise<Event> {

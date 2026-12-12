@@ -10,11 +10,17 @@ export interface CreateEventData {
   seatsAvailable: number;
 }
 
+export interface ListUpcomingOptions {
+  limit?: number;
+  offset?: number;
+}
+
 /**
  * Persistence abstraction for events.
  */
 export interface EventRepository {
   findByEventCode(eventCode: string): Promise<Event | null>;
   findById(id: string): Promise<Event | null>;
+  findUpcoming(now: Date, options?: ListUpcomingOptions): Promise<Event[]>;
   create(input: CreateEventData): Promise<Event>;
 }

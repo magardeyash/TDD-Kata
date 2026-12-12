@@ -1,6 +1,6 @@
 import { ConflictError } from '../domain/errors';
 import { Event, EventCategory } from '../domain/event';
-import { EventRepository } from '../repositories/event.repository';
+import { EventRepository, ListUpcomingOptions } from '../repositories/event.repository';
 import { Clock, SystemClock } from '../utils/clock';
 
 export interface CreateEventInput {
@@ -25,9 +25,8 @@ export class EventService {
   /**
    * Lists upcoming events sorted by startsAt ascending (R9).
    */
-  async listUpcoming(_options?: { limit?: number; offset?: number }): Promise<Event[]> {
-    void this.clock;
-    return [];
+  async listUpcoming(options?: ListUpcomingOptions): Promise<Event[]> {
+    return this.events.findUpcoming(this.clock.now(), options);
   }
 
   /**
