@@ -1,3 +1,4 @@
+import { ConflictError } from '../domain/errors';
 import { Event, EventCategory } from '../domain/event';
 import { FakeEventRepository } from '../../tests/helpers/fake-event-repo';
 
@@ -18,11 +19,17 @@ export class EventService {
   constructor(private readonly events: FakeEventRepository) {}
 
   /**
-   * Creates a new event with the provided details.
+   * Creates a new event after verifying eventCode uniqueness (R1).
    */
   async create(input: CreateEventInput): Promise<Event> {
+    const eventCode = input.eventCode.trim();
+    const existing = await this.events.findByEventCode(eventCode);
+    if (existing) {
+      throw new ConflictError('Event code already exists', 'EVENT_CODE_ALREADY_EXISTS');
+    }
+
     return this.events.create({
-      eventCode: input.eventCode.trim(),
+      eventCode,
       name: input.name.trim(),
       venue: input.venue.trim(),
       category: input.category,
