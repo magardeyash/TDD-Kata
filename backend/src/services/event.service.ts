@@ -64,7 +64,14 @@ export class EventService {
    */
   async update(id: string, input: UpdateEventInput): Promise<Event> {
     const data: UpdateEventData = {};
-    if (input.eventCode !== undefined) data.eventCode = input.eventCode.trim();
+    if (input.eventCode !== undefined) {
+      const eventCode = input.eventCode.trim();
+      const existingWithCode = await this.events.findByEventCode(eventCode);
+      if (existingWithCode && existingWithCode.id !== id) {
+        throw new ConflictError('Event code already exists', 'EVENT_CODE_ALREADY_EXISTS');
+      }
+      data.eventCode = eventCode;
+    }
     if (input.name !== undefined) data.name = input.name.trim();
     if (input.venue !== undefined) data.venue = input.venue.trim();
     if (input.category !== undefined) data.category = input.category;
