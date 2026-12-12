@@ -55,4 +55,20 @@ describe('POST /api/events', () => {
     const anonResponse = await request(app).post('/api/events').send(payload);
     expect(anonResponse.status).toBe(401);
   });
+
+  it('returns 409 when eventCode already exists (case-insensitive)', async () => {
+    const app = createApp();
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', authHeaderFor('ADMIN'))
+      .send(buildCreateEventInput({ eventCode: 'CONCERT-101' }));
+
+    const duplicateRes = await request(app)
+      .post('/api/events')
+      .set('Authorization', authHeaderFor('ADMIN'))
+      .send(buildCreateEventInput({ eventCode: 'concert-101', name: 'Another Event' }));
+
+    expect(duplicateRes.status).toBe(409);
+    expect(duplicateRes.body.error.code).toBe('EVENT_CODE_ALREADY_EXISTS');
+  });
 });
