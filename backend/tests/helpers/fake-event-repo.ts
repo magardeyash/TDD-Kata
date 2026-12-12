@@ -57,6 +57,9 @@ export class FakeEventRepository implements EventRepository {
         ) {
           return false;
         }
+        if (filters.category !== undefined && event.category !== filters.category) {
+          return false;
+        }
         return true;
       })
       .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());

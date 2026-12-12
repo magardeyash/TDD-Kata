@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { ValidationError } from '../domain/errors';
+import { EventCategory } from '../domain/event';
 import { AddSeatsBody, CreateEventBody, UpdateEventBody } from '../schemas/event.schemas';
 import { EventService } from '../services/event.service';
 
@@ -53,7 +54,11 @@ export class EventController {
         typeof req.query.venue === 'string' && req.query.venue.trim()
           ? req.query.venue.trim()
           : undefined;
-      const events = await this.eventService.search({ name, venue });
+      const category =
+        typeof req.query.category === 'string' && req.query.category.trim()
+          ? (req.query.category.trim() as EventCategory)
+          : undefined;
+      const events = await this.eventService.search({ name, venue, category });
       res.status(200).json(events);
     } catch (error) {
       next(error);
