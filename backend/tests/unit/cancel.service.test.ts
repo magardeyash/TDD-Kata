@@ -40,4 +40,24 @@ describe('BookingService.cancel', () => {
     expect(cancelled.status).toBe('cancelled');
     expect(cancelled.cancelledAt).toEqual(cancelTime);
   });
+
+  it('restores tickets to event seatsAvailable', async () => {
+    const event = await eventRepo.create({
+      ...buildCreateEventInput({
+        startsAt: '2027-08-20T09:00:00.000Z',
+        seatsAvailable: 10,
+      }),
+      startsAt: new Date('2027-08-20T09:00:00.000Z'),
+    });
+
+    const booking = await service.book({
+      userId: 'user-1',
+      eventId: event.id,
+      tickets: 3,
+    });
+    expect((await eventRepo.findById(event.id))?.seatsAvailable).toBe(7);
+
+    await service.cancel(booking.id, 'user-1');
+    expect((await eventRepo.findById(event.id))?.seatsAvailable).toBe(10);
+  });
 });
