@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { ConflictError } from '../../src/domain/errors';
 import { AuthService } from '../../src/services/auth.service';
 import { PasswordHasher } from '../../src/utils/password-hasher';
 import { TokenPayload, TokenService } from '../../src/utils/token-service';
@@ -48,5 +49,29 @@ describe('AuthService', () => {
     const stored = await userRepo.findByEmail('alice@example.com');
     expect(stored).not.toBeNull();
     expect(stored?.passwordHash).toBe('hashed:Password123!');
+  });
+
+  it('normalises email to lowercase and rejects duplicate email ignoring case', async () => {
+    const userRepo = new FakeUserRepository();
+    const service = new AuthService(
+      userRepo,
+      new FakePasswordHasher(),
+      new FakeTokenService(),
+    );
+
+    const first = await service.register({
+      name: 'Alice',
+      email: 'Alice.Smith@Example.COM',
+      password: 'Password123!',
+    });
+    expect(first.email).toBe('alice.smith@example.com');
+
+    await expect(
+      service.register({
+        name: 'Alice Two',
+        email: 'alice.smith@example.com',
+        password: 'Password456!',
+      }),
+    ).rejects.toThrow(ConflictError);
   });
 });
