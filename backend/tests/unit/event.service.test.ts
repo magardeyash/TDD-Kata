@@ -131,4 +131,17 @@ describe('EventService', () => {
 
     await expect(service.delete('unknown-id')).rejects.toThrow(NotFoundError);
   });
+
+  it('addSeats increases seatsAvailable and throws NotFoundError for unknown id (R8)', async () => {
+    const eventRepo = new FakeEventRepository();
+    const service = new EventService(eventRepo);
+    const created = await service.create(
+      buildCreateEventInput({ eventCode: 'SEATS-1', seatsAvailable: 20 }),
+    );
+
+    const updated = await service.addSeats(created.id, 30);
+    expect(updated.seatsAvailable).toBe(50);
+
+    await expect(service.addSeats('unknown-id', 10)).rejects.toThrow(NotFoundError);
+  });
 });

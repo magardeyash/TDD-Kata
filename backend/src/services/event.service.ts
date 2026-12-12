@@ -98,4 +98,11 @@ export class EventService {
     }
     await this.events.delete(id);
   }
+
+  /**
+   * Increments seatsAvailable for an event (R8).
+   */
+  async addSeats(_id: string, _seats: number): Promise<Event> {
+    throw new Error('Not implemented');
+  }
 }
