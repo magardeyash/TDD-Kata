@@ -129,4 +129,40 @@ describe('BookingService', () => {
       service.book({ userId: 'user-1', eventId: 'missing-event', tickets: 1 }),
     ).rejects.toThrow(NotFoundError);
   });
+
+  describe('listForUser', () => {
+    it("returns only the caller's bookings, newest first, with event summary", async () => {
+      const eventA = await eventRepo.create({
+        ...buildCreateEventInput({
+          eventCode: 'EVT-A',
+          name: 'First Event',
+          startsAt: '2027-08-20T09:00:00.000Z',
+        }),
+        startsAt: new Date('2027-08-20T09:00:00.000Z'),
+      });
+      const eventB = await eventRepo.create({
+        ...buildCreateEventInput({
+          eventCode: 'EVT-B',
+          name: 'Second Event',
+          startsAt: '2027-09-20T09:00:00.000Z',
+        }),
+        startsAt: new Date('2027-09-20T09:00:00.000Z'),
+      });
+
+      clock.setNow(new Date('2026-06-01T10:00:00.000Z'));
+      const first = await service.book({ userId: 'user-1', eventId: eventA.id, tickets: 1 });
+
+      clock.setNow(new Date('2026-06-01T11:00:00.000Z'));
+      await service.book({ userId: 'user-2', eventId: eventA.id, tickets: 1 });
+
+      clock.setNow(new Date('2026-06-01T12:00:00.000Z'));
+      const second = await service.book({ userId: 'user-1', eventId: eventB.id, tickets: 2 });
+
+      const results = await service.listForUser('user-1');
+      expect(results).toHaveLength(2);
+      expect(results.map((b) => b.id)).toEqual([second.id, first.id]);
+      expect(results[0].event.eventCode).toBe('EVT-B');
+      expect(results[1].event.eventCode).toBe('EVT-A');
+    });
+  });
 });

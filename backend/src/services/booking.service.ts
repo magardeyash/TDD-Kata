@@ -1,4 +1,4 @@
-import { Booking } from '../domain/booking';
+import { Booking, BookingWithEvent } from '../domain/booking';
 import { BookingRepository } from '../repositories/booking.repository';
 import { EventRepository } from '../repositories/event.repository';
 import { Clock, SystemClock } from '../utils/clock';
@@ -29,5 +29,9 @@ export class BookingService {
       tickets: input.tickets,
       now: this.clock.now(),
     });
+  }
+
+  async listForUser(_userId: string): Promise<BookingWithEvent[]> {
+    throw new Error('Not implemented');
   }
 }
