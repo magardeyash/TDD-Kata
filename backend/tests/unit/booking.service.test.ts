@@ -45,4 +45,23 @@ describe('BookingService', () => {
     expect(updatedEvent?.seatsAvailable).toBe(7);
     expect(bookingRepo.getAll()).toHaveLength(1);
   });
+
+  it('computes totalPrice as ticketPrice times tickets', async () => {
+    const event = await eventRepo.create({
+      ...buildCreateEventInput({
+        startsAt: '2027-08-20T09:00:00.000Z',
+        ticketPrice: 499.5,
+        seatsAvailable: 10,
+      }),
+      startsAt: new Date('2027-08-20T09:00:00.000Z'),
+    });
+
+    const booking = await service.book({
+      userId: 'user-1',
+      eventId: event.id,
+      tickets: 2,
+    });
+
+    expect(booking.totalPrice).toBe(999);
+  });
 });
