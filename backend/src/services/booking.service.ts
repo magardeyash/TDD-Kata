@@ -15,7 +15,7 @@ export interface BookEventInput {
 export class BookingService {
   constructor(
     private readonly bookings: BookingRepository,
-    private readonly _events: EventRepository,
+    private readonly events: EventRepository,
     private readonly clock: Clock = new SystemClock(),
   ) {}
 
@@ -39,6 +39,11 @@ export class BookingService {
   }
 
   async cancel(bookingId: string, _userId: string): Promise<Booking> {
-    return this.bookings.markCancelled(bookingId, this.clock.now());
+    const booking = await this.bookings.findById(bookingId);
+    const cancelled = await this.bookings.markCancelled(bookingId, this.clock.now());
+    if (booking) {
+      await this.events.addSeats(booking.eventId, booking.tickets);
+    }
+    return cancelled;
   }
 }
