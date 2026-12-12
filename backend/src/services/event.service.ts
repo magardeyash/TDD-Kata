@@ -91,7 +91,11 @@ export class EventService {
   /**
    * Deletes an existing event by id.
    */
-  async delete(_id: string): Promise<void> {
-    throw new Error('Not implemented');
+  async delete(id: string): Promise<void> {
+    const existing = await this.events.findById(id);
+    if (!existing) {
+      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+    }
+    await this.events.delete(id);
   }
 }

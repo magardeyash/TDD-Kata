@@ -93,4 +93,10 @@ export class PrismaEventRepository implements EventRepository {
       throw error;
     }
   }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.event.delete({
+      where: { id },
+    });
+  }
 }

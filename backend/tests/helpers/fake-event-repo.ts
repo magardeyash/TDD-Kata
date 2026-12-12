@@ -74,6 +74,10 @@ export class FakeEventRepository implements EventRepository {
     return updated;
   }
 
+  async delete(id: string): Promise<void> {
+    this.events = this.events.filter((event) => event.id !== id);
+  }
+
   getAll(): Event[] {
     return [...this.events];
   }

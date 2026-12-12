@@ -33,4 +33,5 @@ export interface EventRepository {
   findUpcoming(now: Date, options?: ListUpcomingOptions): Promise<Event[]>;
   create(input: CreateEventData): Promise<Event>;
   update(id: string, data: UpdateEventData): Promise<Event>;
+  delete(id: string): Promise<void>;
 }
