@@ -1,5 +1,6 @@
 import { Booking } from '../domain/booking';
 import { assertEventBookable, validateTicketCount } from '../domain/booking-rules';
+import { NotFoundError } from '../domain/errors';
 import { BookingRepository } from '../repositories/booking.repository';
 import { EventRepository } from '../repositories/event.repository';
 import { Clock, SystemClock } from '../utils/clock';
@@ -23,12 +24,12 @@ export class BookingService {
   async book(input: BookEventInput): Promise<Booking> {
     const now = this.clock.now();
     const event = await this.events.findById(input.eventId);
-    if (event) {
-      assertEventBookable(event.startsAt, now);
-      validateTicketCount(input.tickets, event.seatsAvailable);
+    if (!event) {
+      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
     }
-    const ticketPrice = event?.ticketPrice ?? 0;
-    const totalPrice = Number((ticketPrice * input.tickets).toFixed(2));
+    assertEventBookable(event.startsAt, now);
+    validateTicketCount(input.tickets, event.seatsAvailable);
+    const totalPrice = Number((event.ticketPrice * input.tickets).toFixed(2));
     await this.events.addSeats(input.eventId, -input.tickets);
     return this.bookings.create({
       userId: input.userId,
