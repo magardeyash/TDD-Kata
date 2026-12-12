@@ -21,6 +21,11 @@ export const updateEventSchema = createEventSchema.omit({ seatsAvailable: true }
 
 export type UpdateEventBody = z.infer<typeof updateEventSchema>;
 
-export const addSeatsSchema = z.object({});
+export const addSeatsSchema = z.object({
+  seats: z
+    .number()
+    .int('Seats must be an integer')
+    .min(1, 'Seats must be at least 1'),
+});
 
 export type AddSeatsBody = z.infer<typeof addSeatsSchema>;

@@ -1,4 +1,4 @@
-import { ConflictError, NotFoundError } from '../domain/errors';
+import { ConflictError, NotFoundError, ValidationError } from '../domain/errors';
 import { Event, EventCategory } from '../domain/event';
 import { EventRepository, ListUpcomingOptions, UpdateEventData } from '../repositories/event.repository';
 import { Clock, SystemClock } from '../utils/clock';
@@ -103,6 +103,11 @@ export class EventService {
    * Increments seatsAvailable for an event (R8).
    */
   async addSeats(id: string, seats: number): Promise<Event> {
+    if (!Number.isInteger(seats) || seats < 1) {
+      throw new ValidationError('Seats to add must be an integer >= 1', [
+        { field: 'seats', message: 'Must be an integer >= 1' },
+      ]);
+    }
     const existing = await this.events.findById(id);
     if (!existing) {
       throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
