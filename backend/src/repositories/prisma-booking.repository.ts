@@ -1,11 +1,12 @@
 import { Booking as PrismaBooking, PrismaClient } from '@prisma/client';
-import { Booking, BookingStatus } from '../domain/booking';
+import { Booking, BookingStatus, BookingWithEvent } from '../domain/booking';
 import {
   assertEventBookable,
   calculateBookingTotal,
   validateTicketCount,
 } from '../domain/booking-rules';
 import { ConflictError, NotFoundError } from '../domain/errors';
+import { EventCategory } from '../domain/event';
 import { AtomicBookInput, BookingRepository, CreateBookingData } from './booking.repository';
 import { PrismaTransactionRunner, TransactionRunner } from './transaction-runner';
 
@@ -83,5 +84,25 @@ export class PrismaBookingRepository implements BookingRepository {
       });
       return toDomainBooking(record);
     });
+  }
+
+  async findByUserId(userId: string): Promise<BookingWithEvent[]> {
+    const records = await this.prisma.booking.findMany({
+      where: { userId },
+      include: { event: true },
+      orderBy: { bookedAt: 'desc' },
+    });
+    return records.map((record) => ({
+      ...toDomainBooking(record),
+      event: {
+        id: record.event.id,
+        eventCode: record.event.eventCode,
+        name: record.event.name,
+        venue: record.event.venue,
+        category: record.event.category as EventCategory,
+        startsAt: record.event.startsAt,
+        ticketPrice: record.event.ticketPrice.toNumber(),
+      },
+    }));
   }
 }

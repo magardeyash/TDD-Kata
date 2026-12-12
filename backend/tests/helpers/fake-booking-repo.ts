@@ -1,4 +1,4 @@
-import { Booking } from '../../src/domain/booking';
+import { Booking, BookingWithEvent } from '../../src/domain/booking';
 import {
   assertEventBookable,
   calculateBookingTotal,
@@ -52,6 +52,33 @@ export class FakeBookingRepository implements BookingRepository {
       totalPrice,
       bookedAt: input.now,
     });
+  }
+
+  async findByUserId(userId: string): Promise<BookingWithEvent[]> {
+    const userBookings = this.bookings
+      .filter((b) => b.userId === userId)
+      .sort((a, b) => b.bookedAt.getTime() - a.bookedAt.getTime());
+
+    const results: BookingWithEvent[] = [];
+    for (const booking of userBookings) {
+      const event = this.events ? await this.events.findById(booking.eventId) : null;
+      if (!event) {
+        throw new Error(`Event ${booking.eventId} not found`);
+      }
+      results.push({
+        ...booking,
+        event: {
+          id: event.id,
+          eventCode: event.eventCode,
+          name: event.name,
+          venue: event.venue,
+          category: event.category,
+          startsAt: event.startsAt,
+          ticketPrice: event.ticketPrice,
+        },
+      });
+    }
+    return results;
   }
 
   getAll(): Booking[] {

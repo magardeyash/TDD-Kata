@@ -1,4 +1,4 @@
-import { Booking } from '../domain/booking';
+import { Booking, BookingWithEvent } from '../domain/booking';
 
 export interface CreateBookingData {
   userId: string;
@@ -21,4 +21,5 @@ export interface AtomicBookInput {
 export interface BookingRepository {
   create(data: CreateBookingData): Promise<Booking>;
   bookAtomically(input: AtomicBookInput): Promise<Booking>;
+  findByUserId(userId: string): Promise<BookingWithEvent[]>;
 }

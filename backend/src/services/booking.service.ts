@@ -31,7 +31,10 @@ export class BookingService {
     });
   }
 
-  async listForUser(_userId: string): Promise<BookingWithEvent[]> {
-    throw new Error('Not implemented');
+  /**
+   * Returns all bookings for a user, newest first, with event summaries.
+   */
+  async listForUser(userId: string): Promise<BookingWithEvent[]> {
+    return this.bookings.findByUserId(userId);
   }
 }
