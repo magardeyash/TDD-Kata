@@ -58,8 +58,18 @@ export class PrismaEventRepository implements EventRepository {
     return records.map(toDomainEvent);
   }
 
-  async search(filters: EventSearchFilters): Promise<Event[]> {
-    const where: Prisma.EventWhereInput = {};
+  async search(filters: EventSearchFilters, now: Date): Promise<Event[]> {
+    const startsAtFilter: Prisma.DateTimeFilter = { gt: now };
+    if (filters.dateFrom !== undefined) {
+      startsAtFilter.gte = filters.dateFrom;
+    }
+    if (filters.dateTo !== undefined) {
+      startsAtFilter.lte = filters.dateTo;
+    }
+
+    const where: Prisma.EventWhereInput = {
+      startsAt: startsAtFilter,
+    };
     if (filters.name !== undefined) {
       where.name = { contains: filters.name };
     }
@@ -68,12 +78,6 @@ export class PrismaEventRepository implements EventRepository {
     }
     if (filters.category !== undefined) {
       where.category = filters.category;
-    }
-    if (filters.dateFrom !== undefined || filters.dateTo !== undefined) {
-      where.startsAt = {
-        ...(filters.dateFrom !== undefined ? { gte: filters.dateFrom } : {}),
-        ...(filters.dateTo !== undefined ? { lte: filters.dateTo } : {}),
-      };
     }
     if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
       where.ticketPrice = {

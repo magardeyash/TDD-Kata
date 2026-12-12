@@ -48,10 +48,10 @@ export class EventService {
   }
 
   /**
-   * Searches events using optional combinable filters, sorted by startsAt ascending.
+   * Searches upcoming events using optional combinable filters, sorted by startsAt ascending.
    */
   async search(filters: EventSearchFilters): Promise<Event[]> {
-    return this.events.search(filters);
+    return this.events.search(filters, this.clock.now());
   }
 
   /**

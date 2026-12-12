@@ -42,9 +42,12 @@ export class FakeEventRepository implements EventRepository {
     return sorted.slice(start, end);
   }
 
-  async search(filters: EventSearchFilters): Promise<Event[]> {
+  async search(filters: EventSearchFilters, now: Date): Promise<Event[]> {
     return this.events
       .filter((event) => {
+        if (event.startsAt.getTime() <= now.getTime()) {
+          return false;
+        }
         if (
           filters.name !== undefined &&
           !event.name.toLowerCase().includes(filters.name.toLowerCase())
