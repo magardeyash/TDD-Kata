@@ -58,7 +58,15 @@ export class EventController {
         typeof req.query.category === 'string' && req.query.category.trim()
           ? (req.query.category.trim() as EventCategory)
           : undefined;
-      const events = await this.eventService.search({ name, venue, category });
+      const dateFrom =
+        typeof req.query.dateFrom === 'string' && req.query.dateFrom.trim()
+          ? new Date(req.query.dateFrom.trim())
+          : undefined;
+      const dateTo =
+        typeof req.query.dateTo === 'string' && req.query.dateTo.trim()
+          ? new Date(req.query.dateTo.trim())
+          : undefined;
+      const events = await this.eventService.search({ name, venue, category, dateFrom, dateTo });
       res.status(200).json(events);
     } catch (error) {
       next(error);

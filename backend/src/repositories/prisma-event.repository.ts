@@ -69,6 +69,12 @@ export class PrismaEventRepository implements EventRepository {
     if (filters.category !== undefined) {
       where.category = filters.category;
     }
+    if (filters.dateFrom !== undefined || filters.dateTo !== undefined) {
+      where.startsAt = {
+        ...(filters.dateFrom !== undefined ? { gte: filters.dateFrom } : {}),
+        ...(filters.dateTo !== undefined ? { lte: filters.dateTo } : {}),
+      };
+    }
     const records = await this.prisma.event.findMany({
       where,
       orderBy: { startsAt: 'asc' },

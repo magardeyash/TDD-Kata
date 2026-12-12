@@ -28,6 +28,8 @@ export interface EventSearchFilters {
   name?: string;
   venue?: string;
   category?: EventCategory;
+  dateFrom?: Date;
+  dateTo?: Date;
 }
 
 /**
