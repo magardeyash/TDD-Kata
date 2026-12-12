@@ -20,3 +20,7 @@ export type CreateEventBody = z.infer<typeof createEventSchema>;
 export const updateEventSchema = createEventSchema.omit({ seatsAvailable: true }).partial();
 
 export type UpdateEventBody = z.infer<typeof updateEventSchema>;
+
+export const addSeatsSchema = z.object({});
+
+export type AddSeatsBody = z.infer<typeof addSeatsSchema>;

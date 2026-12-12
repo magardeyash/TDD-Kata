@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createEventSchema, updateEventSchema } from '../../src/schemas/event.schemas';
+import { createEventSchema, updateEventSchema, addSeatsSchema } from '../../src/schemas/event.schemas';
 
 const validPayload = {
   eventCode: 'CONCERT-2027',
@@ -97,6 +97,15 @@ describe('Event schemas', () => {
         expect('seatsAvailable' in parsed.data).toBe(false);
         expect(parsed.data.name).toBe('Updated Name');
       }
+    });
+  });
+
+  describe('addSeatsSchema', () => {
+    it('accepts positive integer seats and rejects 0, negative, and decimal', () => {
+      expect(addSeatsSchema.safeParse({ seats: 10 }).success).toBe(true);
+      expect(addSeatsSchema.safeParse({ seats: 0 }).success).toBe(false);
+      expect(addSeatsSchema.safeParse({ seats: -5 }).success).toBe(false);
+      expect(addSeatsSchema.safeParse({ seats: 2.5 }).success).toBe(false);
     });
   });
 });

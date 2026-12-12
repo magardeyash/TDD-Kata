@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ConflictError, NotFoundError } from '../../src/domain/errors';
+import { ConflictError, NotFoundError, ValidationError } from '../../src/domain/errors';
 import { EventService } from '../../src/services/event.service';
 import { FakeClock } from '../helpers/fake-clock';
 import { FakeEventRepository } from '../helpers/fake-event-repo';
@@ -143,5 +143,20 @@ describe('EventService', () => {
     expect(updated.seatsAvailable).toBe(50);
 
     await expect(service.addSeats('unknown-id', 10)).rejects.toThrow(NotFoundError);
+  });
+
+  it('addSeats rejects 0, negative, and decimal seat counts (R8)', async () => {
+    const eventRepo = new FakeEventRepository();
+    const service = new EventService(eventRepo);
+    const created = await service.create(
+      buildCreateEventInput({ eventCode: 'SEATS-VAL', seatsAvailable: 20 }),
+    );
+
+    await expect(service.addSeats(created.id, 0)).rejects.toThrow(ValidationError);
+    await expect(service.addSeats(created.id, -5)).rejects.toThrow(ValidationError);
+    await expect(service.addSeats(created.id, 2.5)).rejects.toThrow(ValidationError);
+
+    const stored = await eventRepo.findById(created.id);
+    expect(stored?.seatsAvailable).toBe(20);
   });
 });
