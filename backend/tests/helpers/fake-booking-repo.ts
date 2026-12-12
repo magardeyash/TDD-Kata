@@ -54,6 +54,24 @@ export class FakeBookingRepository implements BookingRepository {
     });
   }
 
+  async findById(id: string): Promise<Booking | null> {
+    return this.bookings.find((b) => b.id === id) ?? null;
+  }
+
+  async markCancelled(id: string, cancelledAt: Date): Promise<Booking> {
+    const index = this.bookings.findIndex((b) => b.id === id);
+    if (index === -1) {
+      throw new Error(`Booking ${id} not found`);
+    }
+    const updated: Booking = {
+      ...this.bookings[index],
+      status: 'cancelled',
+      cancelledAt,
+    };
+    this.bookings[index] = updated;
+    return updated;
+  }
+
   async findByUserId(userId: string): Promise<BookingWithEvent[]> {
     const userBookings = this.bookings
       .filter((b) => b.userId === userId)

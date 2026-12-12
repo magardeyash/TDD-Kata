@@ -86,6 +86,22 @@ export class PrismaBookingRepository implements BookingRepository {
     });
   }
 
+  async findById(id: string): Promise<Booking | null> {
+    const record = await this.prisma.booking.findUnique({ where: { id } });
+    return record ? toDomainBooking(record) : null;
+  }
+
+  async markCancelled(id: string, cancelledAt: Date): Promise<Booking> {
+    const record = await this.prisma.booking.update({
+      where: { id },
+      data: {
+        status: 'cancelled',
+        cancelledAt,
+      },
+    });
+    return toDomainBooking(record);
+  }
+
   async findByUserId(userId: string): Promise<BookingWithEvent[]> {
     const records = await this.prisma.booking.findMany({
       where: { userId },

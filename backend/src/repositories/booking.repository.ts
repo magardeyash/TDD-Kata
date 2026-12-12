@@ -21,5 +21,7 @@ export interface AtomicBookInput {
 export interface BookingRepository {
   create(data: CreateBookingData): Promise<Booking>;
   bookAtomically(input: AtomicBookInput): Promise<Booking>;
+  findById(id: string): Promise<Booking | null>;
   findByUserId(userId: string): Promise<BookingWithEvent[]>;
+  markCancelled(id: string, cancelledAt: Date): Promise<Booking>;
 }

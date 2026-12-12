@@ -38,7 +38,7 @@ export class BookingService {
     return this.bookings.findByUserId(userId);
   }
 
-  async cancel(_bookingId: string, _userId: string): Promise<Booking> {
-    throw new Error('Not implemented');
+  async cancel(bookingId: string, _userId: string): Promise<Booking> {
+    return this.bookings.markCancelled(bookingId, this.clock.now());
   }
 }
