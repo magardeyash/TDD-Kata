@@ -1,14 +1,17 @@
 import express, { Express } from 'express';
 import { AuthController } from './controllers/auth.controller';
+import { BookingController } from './controllers/booking.controller';
 import { EventController } from './controllers/event.controller';
 import { errorHandler } from './middleware/error-handler';
 import { getPrismaClient } from './repositories/prisma';
+import { PrismaBookingRepository } from './repositories/prisma-booking.repository';
 import { PrismaEventRepository } from './repositories/prisma-event.repository';
 import { PrismaUserRepository } from './repositories/prisma-user.repository';
 import { createAuthRouter } from './routes/auth.routes';
 import { createEventRouter } from './routes/event.routes';
 import { healthRouter } from './routes/health.routes';
 import { AuthService } from './services/auth.service';
+import { BookingService } from './services/booking.service';
 import { EventService } from './services/event.service';
 import { BcryptPasswordHasher } from './utils/password-hasher';
 import { JwtTokenService } from './utils/token-service';
@@ -35,9 +38,13 @@ export function createApp(): Express {
   const eventService = new EventService(eventRepo);
   const eventController = new EventController(eventService);
 
+  const bookingRepo = new PrismaBookingRepository(prisma);
+  const bookingService = new BookingService(bookingRepo, eventRepo);
+  const bookingController = new BookingController(bookingService);
+
   app.use('/health', healthRouter);
   app.use('/api/auth', createAuthRouter(authController));
-  app.use('/api/events', createEventRouter(eventController, tokenService));
+  app.use('/api/events', createEventRouter(eventController, tokenService, bookingController));
 
   app.use(errorHandler);
 
