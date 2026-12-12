@@ -1,4 +1,5 @@
 import { Event, EventCategory } from '../../src/domain/event';
+import { CreateEventData, EventRepository } from '../../src/repositories/event.repository';
 
 export interface CreateEventInput {
   eventCode: string;
@@ -10,7 +11,7 @@ export interface CreateEventInput {
   seatsAvailable: number;
 }
 
-export class FakeEventRepository {
+export class FakeEventRepository implements EventRepository {
   private events: Event[] = [];
   private nextId = 1;
 
@@ -25,15 +26,7 @@ export class FakeEventRepository {
     return this.events.find((event) => event.id === id) ?? null;
   }
 
-  async create(input: {
-    eventCode: string;
-    name: string;
-    venue: string;
-    category: EventCategory;
-    startsAt: Date;
-    ticketPrice: number;
-    seatsAvailable: number;
-  }): Promise<Event> {
+  async create(input: CreateEventData): Promise<Event> {
     const now = new Date('2026-06-01T10:00:00.000Z');
     const event: Event = {
       id: `event-${this.nextId++}`,

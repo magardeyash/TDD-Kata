@@ -1,6 +1,6 @@
 import { ConflictError } from '../domain/errors';
 import { Event, EventCategory } from '../domain/event';
-import { FakeEventRepository } from '../../tests/helpers/fake-event-repo';
+import { EventRepository } from '../repositories/event.repository';
 
 export interface CreateEventInput {
   eventCode: string;
@@ -16,7 +16,7 @@ export interface CreateEventInput {
  * Application service handling event lifecycle operations.
  */
 export class EventService {
-  constructor(private readonly events: FakeEventRepository) {}
+  constructor(private readonly events: EventRepository) {}
 
   /**
    * Creates a new event after verifying eventCode uniqueness (R1).
