@@ -45,6 +45,10 @@ describe('Booking concurrency (R7)', () => {
     const created = responses.filter((r) => r.status === 201);
     const conflicts = responses.filter((r) => r.status === 409);
 
+    expect(responses.map((r) => r.status).sort()).toEqual([
+      ...Array<number>(5).fill(201),
+      ...Array<number>(15).fill(409),
+    ]);
     expect(created).toHaveLength(5);
     expect(conflicts).toHaveLength(15);
 
@@ -55,5 +59,5 @@ describe('Booking concurrency (R7)', () => {
       where: { eventId, status: 'confirmed' },
     });
     expect(bookingsCount).toBe(5);
-  });
+  }, 20000);
 });

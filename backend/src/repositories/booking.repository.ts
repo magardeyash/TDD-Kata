@@ -8,9 +8,17 @@ export interface CreateBookingData {
   bookedAt: Date;
 }
 
+export interface AtomicBookInput {
+  userId: string;
+  eventId: string;
+  tickets: number;
+  now: Date;
+}
+
 /**
  * Persistence abstraction for bookings.
  */
 export interface BookingRepository {
   create(data: CreateBookingData): Promise<Booking>;
+  bookAtomically(input: AtomicBookInput): Promise<Booking>;
 }

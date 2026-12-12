@@ -13,8 +13,8 @@ describe('BookingService', () => {
   let service: BookingService;
 
   beforeEach(() => {
-    bookingRepo = new FakeBookingRepository();
     eventRepo = new FakeEventRepository();
+    bookingRepo = new FakeBookingRepository(eventRepo);
     clock = new FakeClock(new Date('2026-06-01T10:00:00.000Z'));
     service = new BookingService(bookingRepo, eventRepo, clock);
   });
