@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { ValidationError } from '../domain/errors';
-import { EventCategory } from '../domain/event';
 import { AddSeatsBody, CreateEventBody, UpdateEventBody } from '../schemas/event.schemas';
+import { searchEventsQuerySchema } from '../schemas/search.schemas';
 import { EventService } from '../services/event.service';
 
 function parseOptionalInt(value: unknown, name: string, min: number): number | undefined {
@@ -46,40 +46,22 @@ export class EventController {
 
   search = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const name =
-        typeof req.query.name === 'string' && req.query.name.trim()
-          ? req.query.name.trim()
-          : undefined;
-      const venue =
-        typeof req.query.venue === 'string' && req.query.venue.trim()
-          ? req.query.venue.trim()
-          : undefined;
-      const category =
-        typeof req.query.category === 'string' && req.query.category.trim()
-          ? (req.query.category.trim() as EventCategory)
-          : undefined;
-      const dateFrom =
-        typeof req.query.dateFrom === 'string' && req.query.dateFrom.trim()
-          ? new Date(req.query.dateFrom.trim())
-          : undefined;
-      const dateTo =
-        typeof req.query.dateTo === 'string' && req.query.dateTo.trim()
-          ? new Date(req.query.dateTo.trim())
-          : undefined;
-      const minPrice =
-        typeof req.query.minPrice === 'string' && req.query.minPrice.trim()
-          ? Number(req.query.minPrice.trim())
-          : undefined;
-      const maxPrice =
-        typeof req.query.maxPrice === 'string' && req.query.maxPrice.trim()
-          ? Number(req.query.maxPrice.trim())
-          : undefined;
+      const parsed = searchEventsQuerySchema.safeParse(req.query);
+      if (!parsed.success) {
+        const details = parsed.error.issues.map((issue) => ({
+          field: issue.path.join('.') || undefined,
+          message: issue.message,
+        }));
+        throw new ValidationError('Invalid search parameters', details);
+      }
+
+      const { name, venue, category, dateFrom, dateTo, minPrice, maxPrice } = parsed.data;
       const events = await this.eventService.search({
         name,
         venue,
         category,
-        dateFrom,
-        dateTo,
+        dateFrom: dateFrom ? new Date(dateFrom) : undefined,
+        dateTo: dateTo ? new Date(dateTo) : undefined,
         minPrice,
         maxPrice,
       });
