@@ -94,6 +94,16 @@ export class PrismaEventRepository implements EventRepository {
     }
   }
 
+  async addSeats(id: string, seats: number): Promise<Event> {
+    const record = await this.prisma.event.update({
+      where: { id },
+      data: {
+        seatsAvailable: { increment: seats },
+      },
+    });
+    return toDomainEvent(record);
+  }
+
   async delete(id: string): Promise<void> {
     await this.prisma.event.delete({
       where: { id },

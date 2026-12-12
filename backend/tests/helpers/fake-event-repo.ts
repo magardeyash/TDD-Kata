@@ -74,6 +74,21 @@ export class FakeEventRepository implements EventRepository {
     return updated;
   }
 
+  async addSeats(id: string, seats: number): Promise<Event> {
+    const index = this.events.findIndex((event) => event.id === id);
+    if (index === -1) {
+      throw new Error(`Event ${id} not found`);
+    }
+    const existing = this.events[index];
+    const updated: Event = {
+      ...existing,
+      seatsAvailable: existing.seatsAvailable + seats,
+      updatedAt: new Date('2026-06-01T10:10:00.000Z'),
+    };
+    this.events[index] = updated;
+    return updated;
+  }
+
   async delete(id: string): Promise<void> {
     this.events = this.events.filter((event) => event.id !== id);
   }

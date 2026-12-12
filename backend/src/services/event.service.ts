@@ -102,7 +102,11 @@ export class EventService {
   /**
    * Increments seatsAvailable for an event (R8).
    */
-  async addSeats(_id: string, _seats: number): Promise<Event> {
-    throw new Error('Not implemented');
+  async addSeats(id: string, seats: number): Promise<Event> {
+    const existing = await this.events.findById(id);
+    if (!existing) {
+      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+    }
+    return this.events.addSeats(id, seats);
   }
 }
