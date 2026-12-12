@@ -1,4 +1,4 @@
-import { ConflictError } from '../domain/errors';
+import { ConflictError, NotFoundError } from '../domain/errors';
 import { Event, EventCategory } from '../domain/event';
 import { EventRepository, ListUpcomingOptions, UpdateEventData } from '../repositories/event.repository';
 import { Clock, SystemClock } from '../utils/clock';
@@ -63,6 +63,11 @@ export class EventService {
    * Updates only the provided fields of an existing event.
    */
   async update(id: string, input: UpdateEventInput): Promise<Event> {
+    const existing = await this.events.findById(id);
+    if (!existing) {
+      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+    }
+
     const data: UpdateEventData = {};
     if (input.eventCode !== undefined) {
       const eventCode = input.eventCode.trim();
