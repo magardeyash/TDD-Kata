@@ -14,6 +14,7 @@ export function createEventRouter(controller: EventController, tokenService: Tok
   const auth = authenticate(tokenService);
   const adminOnly = requireRole('ADMIN');
 
+  router.get('/', auth, controller.list);
   router.post('/', auth, adminOnly, validateBody(createEventSchema), controller.create);
   return router;
 }
