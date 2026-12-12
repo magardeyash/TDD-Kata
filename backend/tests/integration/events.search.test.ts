@@ -351,4 +351,22 @@ describe('GET /api/events/search', () => {
     expect(badPriceFormat.status).toBe(400);
     expect(badPriceFormat.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  it('returns 200 with an empty array when no events match', async () => {
+    const app = createApp();
+    const adminAuth = authHeaderFor('ADMIN');
+    const userAuth = authHeaderFor('USER');
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(buildCreateEventInput({ eventCode: 'ONLY-1', name: 'Jazz Evening' }));
+
+    const response = await request(app)
+      .get('/api/events/search?name=nonexistent')
+      .set('Authorization', userAuth);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([]);
+  });
 });
