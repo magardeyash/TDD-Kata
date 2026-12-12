@@ -1,4 +1,5 @@
-import { Event as PrismaEvent, PrismaClient } from '@prisma/client';
+import { Event as PrismaEvent, Prisma, PrismaClient } from '@prisma/client';
+import { ConflictError } from '../domain/errors';
 import { Event, EventCategory } from '../domain/event';
 import { CreateEventData, EventRepository } from './event.repository';
 
@@ -24,10 +25,14 @@ export class PrismaEventRepository implements EventRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async findByEventCode(eventCode: string): Promise<Event | null> {
-    const record = await this.prisma.event.findUnique({
-      where: { eventCode: eventCode.trim() },
-    });
-    return record ? toDomainEvent(record) : null;
+    const normalized = eventCode.trim();
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT id FROM Event WHERE LOWER(eventCode) = LOWER(${normalized}) LIMIT 1
+    `;
+    if (rows.length === 0) {
+      return null;
+    }
+    return this.findById(rows[0].id);
   }
 
   async findById(id: string): Promise<Event | null> {
@@ -38,17 +43,24 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   async create(input: CreateEventData): Promise<Event> {
-    const record = await this.prisma.event.create({
-      data: {
-        eventCode: input.eventCode,
-        name: input.name,
-        venue: input.venue,
-        category: input.category,
-        startsAt: input.startsAt,
-        ticketPrice: input.ticketPrice,
-        seatsAvailable: input.seatsAvailable,
-      },
-    });
-    return toDomainEvent(record);
+    try {
+      const record = await this.prisma.event.create({
+        data: {
+          eventCode: input.eventCode,
+          name: input.name,
+          venue: input.venue,
+          category: input.category,
+          startsAt: input.startsAt,
+          ticketPrice: input.ticketPrice,
+          seatsAvailable: input.seatsAvailable,
+        },
+      });
+      return toDomainEvent(record);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictError('Event code already exists', 'EVENT_CODE_ALREADY_EXISTS');
+      }
+      throw error;
+    }
   }
 }
