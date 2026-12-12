@@ -19,7 +19,14 @@ export class BookingService {
     private readonly clock: Clock = new SystemClock(),
   ) {}
 
-  async book(_input: BookEventInput): Promise<Booking> {
-    throw new Error('Not implemented');
+  async book(input: BookEventInput): Promise<Booking> {
+    await this.events.addSeats(input.eventId, -input.tickets);
+    return this.bookings.create({
+      userId: input.userId,
+      eventId: input.eventId,
+      tickets: input.tickets,
+      totalPrice: 0,
+      bookedAt: this.clock.now(),
+    });
   }
 }
