@@ -1,0 +1,53 @@
+import { describe, it, expect } from 'vitest';
+import { createEventSchema } from '../../src/schemas/event.schemas';
+
+const validPayload = {
+  eventCode: 'CONCERT-2027',
+  name: 'Summer Rock Fest',
+  venue: 'Mumbai Arena',
+  category: 'concert',
+  startsAt: '2027-06-15T18:00:00.000Z',
+  ticketPrice: 500,
+  seatsAvailable: 100,
+};
+
+describe('Event schemas', () => {
+  describe('createEventSchema', () => {
+    it('accepts a valid event payload', () => {
+      const result = createEventSchema.safeParse(validPayload);
+      expect(result.success).toBe(true);
+    });
+
+    it('rejects negative ticketPrice', () => {
+      expect(
+        createEventSchema.safeParse({
+          ...validPayload,
+          ticketPrice: -10,
+        }).success,
+      ).toBe(false);
+
+      expect(
+        createEventSchema.safeParse({
+          ...validPayload,
+          ticketPrice: -0.01,
+        }).success,
+      ).toBe(false);
+    });
+
+    it('rejects non-integer or negative seatsAvailable', () => {
+      expect(
+        createEventSchema.safeParse({
+          ...validPayload,
+          seatsAvailable: 10.5,
+        }).success,
+      ).toBe(false);
+
+      expect(
+        createEventSchema.safeParse({
+          ...validPayload,
+          seatsAvailable: -1,
+        }).success,
+      ).toBe(false);
+    });
+  });
+});
