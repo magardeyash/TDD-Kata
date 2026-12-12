@@ -316,4 +316,39 @@ describe('GET /api/events/search', () => {
     expect(response.status).toBe(200);
     expect(response.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['COMB-MATCH']);
   });
+
+  it('returns 400 VALIDATION_ERROR for invalid ranges or query parameter types', async () => {
+    const app = createApp();
+    const userAuth = authHeaderFor('USER');
+
+    const badDates = await request(app)
+      .get('/api/events/search?dateFrom=2099-08-01T00:00:00.000Z&dateTo=2099-07-01T00:00:00.000Z')
+      .set('Authorization', userAuth);
+    expect(badDates.status).toBe(400);
+    expect(badDates.body.error.code).toBe('VALIDATION_ERROR');
+
+    const badPrices = await request(app)
+      .get('/api/events/search?minPrice=2000&maxPrice=500')
+      .set('Authorization', userAuth);
+    expect(badPrices.status).toBe(400);
+    expect(badPrices.body.error.code).toBe('VALIDATION_ERROR');
+
+    const badCategory = await request(app)
+      .get('/api/events/search?category=opera')
+      .set('Authorization', userAuth);
+    expect(badCategory.status).toBe(400);
+    expect(badCategory.body.error.code).toBe('VALIDATION_ERROR');
+
+    const badDateFormat = await request(app)
+      .get('/api/events/search?dateFrom=not-a-date')
+      .set('Authorization', userAuth);
+    expect(badDateFormat.status).toBe(400);
+    expect(badDateFormat.body.error.code).toBe('VALIDATION_ERROR');
+
+    const badPriceFormat = await request(app)
+      .get('/api/events/search?minPrice=abc')
+      .set('Authorization', userAuth);
+    expect(badPriceFormat.status).toBe(400);
+    expect(badPriceFormat.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });
