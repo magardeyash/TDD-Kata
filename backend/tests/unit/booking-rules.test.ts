@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ValidationError } from '../../src/domain/errors';
+import { ConflictError, ValidationError } from '../../src/domain/errors';
 import { validateTicketCount } from '../../src/domain/booking-rules';
 
 describe('booking-rules', () => {
@@ -17,6 +17,10 @@ describe('booking-rules', () => {
       expect(() => validateTicketCount('2', 10)).toThrow(ValidationError);
       expect(() => validateTicketCount(null, 10)).toThrow(ValidationError);
       expect(() => validateTicketCount(undefined, 10)).toThrow(ValidationError);
+    });
+
+    it('rejects ticket count above seats available', () => {
+      expect(() => validateTicketCount(4, 3)).toThrow(ConflictError);
     });
   });
 });
