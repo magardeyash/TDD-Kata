@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { ConflictError, ValidationError } from '../../src/domain/errors';
 import { BookingService } from '../../src/services/booking.service';
 import { buildCreateEventInput } from '../helpers/factories';
 import { FakeBookingRepository } from '../helpers/fake-booking-repo';
@@ -85,5 +86,41 @@ describe('BookingService', () => {
 
     const stored = bookingRepo.getAll().find((b) => b.id === booking.id);
     expect(stored?.totalPrice).toBe(1000);
+  });
+
+  it('leaves seatsAvailable unchanged when booking is rejected', async () => {
+    const futureEvent = await eventRepo.create({
+      ...buildCreateEventInput({
+        eventCode: 'FUT-1',
+        startsAt: '2027-08-20T09:00:00.000Z',
+        seatsAvailable: 3,
+      }),
+      startsAt: new Date('2027-08-20T09:00:00.000Z'),
+    });
+
+    await expect(
+      service.book({ userId: 'user-1', eventId: futureEvent.id, tickets: 4 }),
+    ).rejects.toThrow(ConflictError);
+
+    await expect(
+      service.book({ userId: 'user-1', eventId: futureEvent.id, tickets: 0 }),
+    ).rejects.toThrow(ValidationError);
+
+    const pastEvent = await eventRepo.create({
+      ...buildCreateEventInput({
+        eventCode: 'PAST-1',
+        startsAt: '2020-01-01T09:00:00.000Z',
+        seatsAvailable: 5,
+      }),
+      startsAt: new Date('2020-01-01T09:00:00.000Z'),
+    });
+
+    await expect(
+      service.book({ userId: 'user-1', eventId: pastEvent.id, tickets: 1 }),
+    ).rejects.toThrow(ConflictError);
+
+    expect((await eventRepo.findById(futureEvent.id))?.seatsAvailable).toBe(3);
+    expect((await eventRepo.findById(pastEvent.id))?.seatsAvailable).toBe(5);
+    expect(bookingRepo.getAll()).toHaveLength(0);
   });
 });
