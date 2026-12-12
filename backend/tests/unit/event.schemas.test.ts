@@ -49,5 +49,39 @@ describe('Event schemas', () => {
         }).success,
       ).toBe(false);
     });
+
+    it('rejects unknown category', () => {
+      for (const category of ['concert', 'conference', 'sports', 'theatre']) {
+        expect(
+          createEventSchema.safeParse({
+            ...validPayload,
+            category,
+          }).success,
+        ).toBe(true);
+      }
+
+      expect(
+        createEventSchema.safeParse({
+          ...validPayload,
+          category: 'workshop',
+        }).success,
+      ).toBe(false);
+    });
+
+    it('rejects invalid startsAt date string', () => {
+      expect(
+        createEventSchema.safeParse({
+          ...validPayload,
+          startsAt: 'not-a-date',
+        }).success,
+      ).toBe(false);
+
+      expect(
+        createEventSchema.safeParse({
+          ...validPayload,
+          startsAt: '2027-99-99T00:00:00.000Z',
+        }).success,
+      ).toBe(false);
+    });
   });
 });
