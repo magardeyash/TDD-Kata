@@ -22,5 +22,9 @@ describe('booking-rules', () => {
     it('rejects ticket count above seats available', () => {
       expect(() => validateTicketCount(4, 3)).toThrow(ConflictError);
     });
+
+    it('accepts booking exactly the remaining seats (boundary)', () => {
+      expect(() => validateTicketCount(3, 3)).not.toThrow();
+    });
   });
 });
