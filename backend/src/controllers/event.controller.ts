@@ -43,6 +43,19 @@ export class EventController {
     }
   };
 
+  search = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const name =
+        typeof req.query.name === 'string' && req.query.name.trim()
+          ? req.query.name.trim()
+          : undefined;
+      const events = await this.eventService.search({ name });
+      res.status(200).json(events);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   update = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = String(req.params.id);

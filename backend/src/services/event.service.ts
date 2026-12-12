@@ -1,6 +1,11 @@
 import { ConflictError, NotFoundError, ValidationError } from '../domain/errors';
 import { Event, EventCategory } from '../domain/event';
-import { EventRepository, ListUpcomingOptions, UpdateEventData } from '../repositories/event.repository';
+import {
+  EventRepository,
+  EventSearchFilters,
+  ListUpcomingOptions,
+  UpdateEventData,
+} from '../repositories/event.repository';
 import { Clock, SystemClock } from '../utils/clock';
 
 export interface CreateEventInput {
@@ -40,6 +45,13 @@ export class EventService {
    */
   async listUpcoming(options?: ListUpcomingOptions): Promise<Event[]> {
     return this.events.findUpcoming(this.clock.now(), options);
+  }
+
+  /**
+   * Searches events using optional combinable filters, sorted by startsAt ascending.
+   */
+  async search(filters: EventSearchFilters): Promise<Event[]> {
+    return this.events.search(filters);
   }
 
   /**

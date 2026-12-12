@@ -4,6 +4,7 @@ import { Event, EventCategory } from '../domain/event';
 import {
   CreateEventData,
   EventRepository,
+  EventSearchFilters,
   ListUpcomingOptions,
   UpdateEventData,
 } from './event.repository';
@@ -53,6 +54,18 @@ export class PrismaEventRepository implements EventRepository {
       orderBy: { startsAt: 'asc' },
       take: options?.limit,
       skip: options?.offset,
+    });
+    return records.map(toDomainEvent);
+  }
+
+  async search(filters: EventSearchFilters): Promise<Event[]> {
+    const where: Prisma.EventWhereInput = {};
+    if (filters.name !== undefined) {
+      where.name = { contains: filters.name };
+    }
+    const records = await this.prisma.event.findMany({
+      where,
+      orderBy: { startsAt: 'asc' },
     });
     return records.map(toDomainEvent);
   }

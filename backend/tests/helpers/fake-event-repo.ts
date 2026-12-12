@@ -2,6 +2,7 @@ import { Event, EventCategory } from '../../src/domain/event';
 import {
   CreateEventData,
   EventRepository,
+  EventSearchFilters,
   ListUpcomingOptions,
   UpdateEventData,
 } from '../../src/repositories/event.repository';
@@ -39,6 +40,20 @@ export class FakeEventRepository implements EventRepository {
     const start = options?.offset ?? 0;
     const end = options?.limit !== undefined ? start + options.limit : undefined;
     return sorted.slice(start, end);
+  }
+
+  async search(filters: EventSearchFilters): Promise<Event[]> {
+    return this.events
+      .filter((event) => {
+        if (
+          filters.name !== undefined &&
+          !event.name.toLowerCase().includes(filters.name.toLowerCase())
+        ) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
   }
 
   async create(input: CreateEventData): Promise<Event> {

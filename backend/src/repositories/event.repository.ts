@@ -24,6 +24,10 @@ export interface ListUpcomingOptions {
   offset?: number;
 }
 
+export interface EventSearchFilters {
+  name?: string;
+}
+
 /**
  * Persistence abstraction for events.
  */
@@ -31,6 +35,7 @@ export interface EventRepository {
   findByEventCode(eventCode: string): Promise<Event | null>;
   findById(id: string): Promise<Event | null>;
   findUpcoming(now: Date, options?: ListUpcomingOptions): Promise<Event[]>;
+  search(filters: EventSearchFilters): Promise<Event[]>;
   create(input: CreateEventData): Promise<Event>;
   update(id: string, data: UpdateEventData): Promise<Event>;
   addSeats(id: string, seats: number): Promise<Event>;
