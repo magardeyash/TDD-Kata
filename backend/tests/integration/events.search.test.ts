@@ -259,4 +259,61 @@ describe('GET /api/events/search', () => {
     expect(both.status).toBe(200);
     expect(both.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['PRICE-2']);
   });
+
+  it('combines all filters using AND semantics', async () => {
+    const app = createApp();
+    const adminAuth = authHeaderFor('ADMIN');
+    const userAuth = authHeaderFor('USER');
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'COMB-MATCH',
+          name: 'Rock Fest',
+          venue: 'Mumbai Arena',
+          category: 'concert',
+          startsAt: '2099-07-15T18:00:00.000Z',
+          ticketPrice: 1200,
+        }),
+      );
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'COMB-WRONG-VENUE',
+          name: 'Rock Fest',
+          venue: 'Delhi Stadium',
+          category: 'concert',
+          startsAt: '2099-07-15T18:00:00.000Z',
+          ticketPrice: 1200,
+        }),
+      );
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'COMB-WRONG-PRICE',
+          name: 'Rock Fest',
+          venue: 'Mumbai Arena',
+          category: 'concert',
+          startsAt: '2099-07-15T18:00:00.000Z',
+          ticketPrice: 3000,
+        }),
+      );
+
+    const response = await request(app)
+      .get(
+        '/api/events/search?name=rock&venue=mumbai&category=concert&dateFrom=2099-07-01T00:00:00.000Z&dateTo=2099-07-31T23:59:59.000Z&minPrice=1000&maxPrice=1500',
+      )
+      .set('Authorization', userAuth);
+
+    expect(response.status).toBe(200);
+    expect(response.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['COMB-MATCH']);
+  });
 });
