@@ -55,4 +55,63 @@ describe('POST /api/events/:id/book', () => {
     const updatedEvent = await testPrisma.event.findUnique({ where: { id: eventId } });
     expect(updatedEvent?.seatsAvailable).toBe(8);
   });
+
+  it('returns 400 for invalid tickets and 409 when exceeding seats, leaving seats unchanged', async () => {
+    const app = createApp();
+    const adminAuth = authHeaderFor('ADMIN');
+
+    const registerRes = await request(app).post('/api/auth/register').send({
+      name: 'Bob',
+      email: 'bob@example.com',
+      password: 'Password123!',
+    });
+    const userAuth = authHeaderFor('USER', registerRes.body.id as string);
+
+    const eventRes = await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'BOOK-VAL',
+          seatsAvailable: 3,
+          startsAt: '2099-08-20T09:00:00.000Z',
+        }),
+      );
+    const eventId = eventRes.body.id as string;
+
+    const zeroRes = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('Authorization', userAuth)
+      .send({ tickets: 0 });
+    expect(zeroRes.status).toBe(400);
+    expect(zeroRes.body.error.code).toBe('VALIDATION_ERROR');
+
+    const decimalRes = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('Authorization', userAuth)
+      .send({ tickets: 1.5 });
+    expect(decimalRes.status).toBe(400);
+
+    const stringRes = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('Authorization', userAuth)
+      .send({ tickets: '2' });
+    expect(stringRes.status).toBe(400);
+
+    const missingRes = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('Authorization', userAuth)
+      .send({});
+    expect(missingRes.status).toBe(400);
+
+    const tooManyRes = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('Authorization', userAuth)
+      .send({ tickets: 4 });
+    expect(tooManyRes.status).toBe(409);
+    expect(tooManyRes.body.error.code).toBe('INSUFFICIENT_SEATS');
+
+    const unchanged = await testPrisma.event.findUnique({ where: { id: eventId } });
+    expect(unchanged?.seatsAvailable).toBe(3);
+  });
 });
