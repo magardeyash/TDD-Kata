@@ -26,6 +26,7 @@ export interface ListUpcomingOptions {
 
 export interface EventSearchFilters {
   name?: string;
+  venue?: string;
 }
 
 /**

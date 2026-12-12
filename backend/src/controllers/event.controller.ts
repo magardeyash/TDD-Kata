@@ -49,7 +49,11 @@ export class EventController {
         typeof req.query.name === 'string' && req.query.name.trim()
           ? req.query.name.trim()
           : undefined;
-      const events = await this.eventService.search({ name });
+      const venue =
+        typeof req.query.venue === 'string' && req.query.venue.trim()
+          ? req.query.venue.trim()
+          : undefined;
+      const events = await this.eventService.search({ name, venue });
       res.status(200).json(events);
     } catch (error) {
       next(error);

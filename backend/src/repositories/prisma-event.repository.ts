@@ -63,6 +63,9 @@ export class PrismaEventRepository implements EventRepository {
     if (filters.name !== undefined) {
       where.name = { contains: filters.name };
     }
+    if (filters.venue !== undefined) {
+      where.venue = { contains: filters.venue };
+    }
     const records = await this.prisma.event.findMany({
       where,
       orderBy: { startsAt: 'asc' },
