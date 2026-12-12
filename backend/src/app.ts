@@ -1,5 +1,6 @@
 import express, { Express } from 'express';
 import { AuthController } from './controllers/auth.controller';
+import { errorHandler } from './middleware/error-handler';
 import { getPrismaClient } from './repositories/prisma';
 import { PrismaUserRepository } from './repositories/prisma-user.repository';
 import { createAuthRouter } from './routes/auth.routes';
@@ -28,6 +29,8 @@ export function createApp(): Express {
 
   app.use('/health', healthRouter);
   app.use('/api/auth', createAuthRouter(authController));
+
+  app.use(errorHandler);
 
   return app;
 }
