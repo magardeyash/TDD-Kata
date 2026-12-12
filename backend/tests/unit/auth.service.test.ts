@@ -74,4 +74,28 @@ describe('AuthService', () => {
       }),
     ).rejects.toThrow(ConflictError);
   });
+
+  it('never exposes passwordHash in the registration result', async () => {
+    const userRepo = new FakeUserRepository();
+    const service = new AuthService(
+      userRepo,
+      new FakePasswordHasher(),
+      new FakeTokenService(),
+    );
+
+    const result = await service.register({
+      name: 'Bob',
+      email: 'bob@example.com',
+      password: 'Password123!',
+    });
+
+    expect('passwordHash' in result).toBe(false);
+    expect(result).toEqual({
+      id: expect.any(String),
+      name: 'Bob',
+      email: 'bob@example.com',
+      role: 'USER',
+      createdAt: expect.any(Date),
+    });
+  });
 });
