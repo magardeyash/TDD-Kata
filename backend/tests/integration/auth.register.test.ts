@@ -43,4 +43,29 @@ describe('POST /api/auth/register', () => {
     expect(Array.isArray(response.body.error.details)).toBe(true);
     expect(response.body.error.details.length).toBeGreaterThanOrEqual(3);
   });
+
+  it('returns 409 with clear message when email already exists', async () => {
+    const app = createApp();
+
+    await request(app).post('/api/auth/register').send({
+      name: 'Alice',
+      email: 'alice@example.com',
+      password: 'Password123!',
+    });
+
+    const response = await request(app).post('/api/auth/register').send({
+      name: 'Alice Two',
+      email: 'ALICE@example.com',
+      password: 'Password456!',
+    });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({
+      error: {
+        code: 'EMAIL_ALREADY_EXISTS',
+        message: 'Email is already registered',
+        details: [],
+      },
+    });
+  });
 });
