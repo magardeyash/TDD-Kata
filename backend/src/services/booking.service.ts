@@ -20,12 +20,15 @@ export class BookingService {
   ) {}
 
   async book(input: BookEventInput): Promise<Booking> {
+    const event = await this.events.findById(input.eventId);
+    const ticketPrice = event?.ticketPrice ?? 0;
+    const totalPrice = Number((ticketPrice * input.tickets).toFixed(2));
     await this.events.addSeats(input.eventId, -input.tickets);
     return this.bookings.create({
       userId: input.userId,
       eventId: input.eventId,
       tickets: input.tickets,
-      totalPrice: 0,
+      totalPrice,
       bookedAt: this.clock.now(),
     });
   }
