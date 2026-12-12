@@ -1,13 +1,19 @@
 import { Router } from 'express';
 import { EventController } from '../controllers/event.controller';
+import { authenticate } from '../middleware/authenticate';
+import { requireRole } from '../middleware/require-role';
 import { validateBody } from '../middleware/validate';
 import { createEventSchema } from '../schemas/event.schemas';
+import { TokenService } from '../utils/token-service';
 
 /**
  * Builds the event router.
  */
-export function createEventRouter(controller: EventController): Router {
+export function createEventRouter(controller: EventController, tokenService: TokenService): Router {
   const router = Router();
-  router.post('/', validateBody(createEventSchema), controller.create);
+  const auth = authenticate(tokenService);
+  const adminOnly = requireRole('ADMIN');
+
+  router.post('/', auth, adminOnly, validateBody(createEventSchema), controller.create);
   return router;
 }

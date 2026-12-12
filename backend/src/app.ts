@@ -37,7 +37,7 @@ export function createApp(): Express {
 
   app.use('/health', healthRouter);
   app.use('/api/auth', createAuthRouter(authController));
-  app.use('/api/events', createEventRouter(eventController));
+  app.use('/api/events', createEventRouter(eventController, tokenService));
 
   app.use(errorHandler);
 
