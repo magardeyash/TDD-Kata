@@ -19,4 +19,18 @@ export class BookingController {
       next(error);
     }
   };
+
+  listMine = async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const userId = req.user!.userId;
+      const bookings = await this.bookingService.listForUser(userId);
+      res.status(200).json(bookings);
+    } catch (error) {
+      next(error);
+    }
+  };
 }
