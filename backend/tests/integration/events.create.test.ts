@@ -41,4 +41,18 @@ describe('POST /api/events', () => {
       updatedAt: expect.any(String),
     });
   });
+
+  it('returns 403 when called by USER and 401 when anonymous', async () => {
+    const app = createApp();
+    const payload = buildCreateEventInput();
+
+    const userResponse = await request(app)
+      .post('/api/events')
+      .set('Authorization', authHeaderFor('USER'))
+      .send(payload);
+    expect(userResponse.status).toBe(403);
+
+    const anonResponse = await request(app).post('/api/events').send(payload);
+    expect(anonResponse.status).toBe(401);
+  });
 });
