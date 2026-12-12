@@ -72,4 +72,21 @@ describe('GET /api/bookings/me', () => {
     expect(res.body[0].tickets).toBe(2);
     expect(res.body[1].event.eventCode).toBe('ME-1');
   });
+
+  it('returns empty array for user with no bookings and 401 for anonymous', async () => {
+    const app = createApp();
+    const anonRes = await request(app).get('/api/bookings/me');
+    expect(anonRes.status).toBe(401);
+
+    const registerRes = await request(app).post('/api/auth/register').send({
+      name: 'Empty User',
+      email: 'empty@example.com',
+      password: 'Password123!',
+    });
+    const userAuth = authHeaderFor('USER', registerRes.body.id as string);
+
+    const emptyRes = await request(app).get('/api/bookings/me').set('Authorization', userAuth);
+    expect(emptyRes.status).toBe(200);
+    expect(emptyRes.body).toEqual([]);
+  });
 });
