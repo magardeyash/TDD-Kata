@@ -1,4 +1,5 @@
 import { Booking, BookingWithEvent } from '../domain/booking';
+import { assertEventBookable } from '../domain/booking-rules';
 import { ConflictError, ForbiddenError } from '../domain/errors';
 import { BookingRepository } from '../repositories/booking.repository';
 import { EventRepository } from '../repositories/event.repository';
@@ -40,6 +41,7 @@ export class BookingService {
   }
 
   async cancel(bookingId: string, userId: string): Promise<Booking> {
+    const now = this.clock.now();
     const booking = await this.bookings.findById(bookingId);
     if (booking && booking.userId !== userId) {
       throw new ForbiddenError('You can only cancel your own bookings');
@@ -47,7 +49,13 @@ export class BookingService {
     if (booking && booking.status === 'cancelled') {
       throw new ConflictError('Booking is already cancelled', 'BOOKING_ALREADY_CANCELLED');
     }
-    const cancelled = await this.bookings.markCancelled(bookingId, this.clock.now());
+    if (booking) {
+      const event = await this.events.findById(booking.eventId);
+      if (event) {
+        assertEventBookable(event.startsAt, now);
+      }
+    }
+    const cancelled = await this.bookings.markCancelled(bookingId, now);
     if (booking) {
       await this.events.addSeats(booking.eventId, booking.tickets);
     }
