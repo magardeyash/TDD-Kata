@@ -1,5 +1,9 @@
 import { Booking } from '../domain/booking';
-import { assertEventBookable, validateTicketCount } from '../domain/booking-rules';
+import {
+  assertEventBookable,
+  calculateBookingTotal,
+  validateTicketCount,
+} from '../domain/booking-rules';
 import { NotFoundError } from '../domain/errors';
 import { BookingRepository } from '../repositories/booking.repository';
 import { EventRepository } from '../repositories/event.repository';
@@ -29,7 +33,7 @@ export class BookingService {
     }
     assertEventBookable(event.startsAt, now);
     validateTicketCount(input.tickets, event.seatsAvailable);
-    const totalPrice = Number((event.ticketPrice * input.tickets).toFixed(2));
+    const totalPrice = calculateBookingTotal(event.ticketPrice, input.tickets);
     await this.events.addSeats(input.eventId, -input.tickets);
     return this.bookings.create({
       userId: input.userId,

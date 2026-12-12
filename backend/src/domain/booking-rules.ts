@@ -23,3 +23,10 @@ export function assertEventBookable(startsAt: Date, now: Date): void {
     throw new ConflictError('Event has already started', 'EVENT_ALREADY_STARTED');
   }
 }
+
+/**
+ * Computes total price in major currency units rounded to 2 decimal places (R4).
+ */
+export function calculateBookingTotal(ticketPrice: number, tickets: number): number {
+  return Number((ticketPrice * tickets).toFixed(2));
+}
