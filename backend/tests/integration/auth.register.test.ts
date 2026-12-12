@@ -68,4 +68,18 @@ describe('POST /api/auth/register', () => {
       },
     });
   });
+
+  it('ignores a role field in the register request body and assigns USER', async () => {
+    const app = createApp();
+
+    const response = await request(app).post('/api/auth/register').send({
+      name: 'Mallory',
+      email: 'mallory@example.com',
+      password: 'Password123!',
+      role: 'ADMIN',
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body.role).toBe('USER');
+  });
 });
