@@ -1,0 +1,48 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { BookingService } from '../../src/services/booking.service';
+import { buildCreateEventInput } from '../helpers/factories';
+import { FakeBookingRepository } from '../helpers/fake-booking-repo';
+import { FakeClock } from '../helpers/fake-clock';
+import { FakeEventRepository } from '../helpers/fake-event-repo';
+
+describe('BookingService', () => {
+  let bookingRepo: FakeBookingRepository;
+  let eventRepo: FakeEventRepository;
+  let clock: FakeClock;
+  let service: BookingService;
+
+  beforeEach(() => {
+    bookingRepo = new FakeBookingRepository();
+    eventRepo = new FakeEventRepository();
+    clock = new FakeClock(new Date('2026-06-01T10:00:00.000Z'));
+    service = new BookingService(bookingRepo, eventRepo, clock);
+  });
+
+  it('decreases seatsAvailable and stores a confirmed booking (R4)', async () => {
+    const event = await eventRepo.create({
+      ...buildCreateEventInput({
+        startsAt: '2027-08-20T09:00:00.000Z',
+        ticketPrice: 500,
+        seatsAvailable: 10,
+      }),
+      startsAt: new Date('2027-08-20T09:00:00.000Z'),
+    });
+
+    const booking = await service.book({
+      userId: 'user-1',
+      eventId: event.id,
+      tickets: 3,
+    });
+
+    expect(booking.userId).toBe('user-1');
+    expect(booking.eventId).toBe(event.id);
+    expect(booking.tickets).toBe(3);
+    expect(booking.status).toBe('confirmed');
+    expect(booking.bookedAt).toEqual(new Date('2026-06-01T10:00:00.000Z'));
+    expect(booking.cancelledAt).toBeNull();
+
+    const updatedEvent = await eventRepo.findById(event.id);
+    expect(updatedEvent?.seatsAvailable).toBe(7);
+    expect(bookingRepo.getAll()).toHaveLength(1);
+  });
+});
