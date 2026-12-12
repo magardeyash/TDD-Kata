@@ -87,4 +87,11 @@ export class EventService {
 
     return this.events.update(id, data);
   }
+
+  /**
+   * Deletes an existing event by id.
+   */
+  async delete(_id: string): Promise<void> {
+    throw new Error('Not implemented');
+  }
 }

@@ -120,4 +120,15 @@ describe('EventService', () => {
       NotFoundError,
     );
   });
+
+  it('deletes an existing event and throws NotFoundError for unknown id', async () => {
+    const eventRepo = new FakeEventRepository();
+    const service = new EventService(eventRepo);
+    const created = await service.create(buildCreateEventInput({ eventCode: 'DEL-1' }));
+
+    await service.delete(created.id);
+    expect(await eventRepo.findById(created.id)).toBeNull();
+
+    await expect(service.delete('unknown-id')).rejects.toThrow(NotFoundError);
+  });
 });
