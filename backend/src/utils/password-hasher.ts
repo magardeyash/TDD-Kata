@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 
 export interface PasswordHasher {
   hash(plainPassword: string): Promise<string>;
+  compare(plainPassword: string, hashedPassword: string): Promise<boolean>;
 }
 
 const DEFAULT_SALT_ROUNDS = 10;
@@ -14,5 +15,9 @@ export class BcryptPasswordHasher implements PasswordHasher {
 
   async hash(plainPassword: string): Promise<string> {
     return bcrypt.hash(plainPassword, this.saltRounds);
+  }
+
+  async compare(plainPassword: string, hashedPassword: string): Promise<boolean> {
+    return bcrypt.compare(plainPassword, hashedPassword);
   }
 }
