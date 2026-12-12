@@ -64,4 +64,39 @@ describe('GET /api/events/search', () => {
       'ROCK-1',
     ]);
   });
+
+  it('filters by venue using partial, case-insensitive matching', async () => {
+    const app = createApp();
+    const adminAuth = authHeaderFor('ADMIN');
+    const userAuth = authHeaderFor('USER');
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'VEN-1',
+          venue: 'Mumbai Dome',
+          startsAt: '2099-07-01T18:00:00.000Z',
+        }),
+      );
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'VEN-2',
+          venue: 'Delhi Stadium',
+          startsAt: '2099-08-01T18:00:00.000Z',
+        }),
+      );
+
+    const response = await request(app)
+      .get('/api/events/search?venue=dome')
+      .set('Authorization', userAuth);
+
+    expect(response.status).toBe(200);
+    expect(response.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['VEN-1']);
+  });
 });
