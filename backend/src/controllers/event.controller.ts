@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { ValidationError } from '../domain/errors';
-import { CreateEventBody } from '../schemas/event.schemas';
+import { CreateEventBody, UpdateEventBody } from '../schemas/event.schemas';
 import { EventService } from '../services/event.service';
 
 function parseOptionalInt(value: unknown, name: string, min: number): number | undefined {
@@ -38,6 +38,17 @@ export class EventController {
       const offset = parseOptionalInt(req.query.offset, 'offset', 0);
       const events = await this.eventService.listUpcoming({ limit, offset });
       res.status(200).json(events);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  update = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const id = String(req.params.id);
+      const body = req.body as UpdateEventBody;
+      const event = await this.eventService.update(id, body);
+      res.status(200).json(event);
     } catch (error) {
       next(error);
     }

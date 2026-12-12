@@ -3,7 +3,7 @@ import { EventController } from '../controllers/event.controller';
 import { authenticate } from '../middleware/authenticate';
 import { requireRole } from '../middleware/require-role';
 import { validateBody } from '../middleware/validate';
-import { createEventSchema } from '../schemas/event.schemas';
+import { createEventSchema, updateEventSchema } from '../schemas/event.schemas';
 import { TokenService } from '../utils/token-service';
 
 /**
@@ -16,5 +16,6 @@ export function createEventRouter(controller: EventController, tokenService: Tok
 
   router.get('/', auth, controller.list);
   router.post('/', auth, adminOnly, validateBody(createEventSchema), controller.create);
+  router.put('/:id', auth, adminOnly, validateBody(updateEventSchema), controller.update);
   return router;
 }
