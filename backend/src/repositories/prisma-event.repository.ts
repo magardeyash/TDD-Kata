@@ -1,6 +1,7 @@
 import { Event as PrismaEvent, Prisma, PrismaClient } from '@prisma/client';
 import { ConflictError } from '../domain/errors';
 import { Event, EventCategory } from '../domain/event';
+import { buildEventSearchWhere } from './event-query';
 import {
   CreateEventData,
   EventRepository,
@@ -59,34 +60,8 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   async search(filters: EventSearchFilters, now: Date): Promise<Event[]> {
-    const startsAtFilter: Prisma.DateTimeFilter = { gt: now };
-    if (filters.dateFrom !== undefined) {
-      startsAtFilter.gte = filters.dateFrom;
-    }
-    if (filters.dateTo !== undefined) {
-      startsAtFilter.lte = filters.dateTo;
-    }
-
-    const where: Prisma.EventWhereInput = {
-      startsAt: startsAtFilter,
-    };
-    if (filters.name !== undefined) {
-      where.name = { contains: filters.name };
-    }
-    if (filters.venue !== undefined) {
-      where.venue = { contains: filters.venue };
-    }
-    if (filters.category !== undefined) {
-      where.category = filters.category;
-    }
-    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
-      where.ticketPrice = {
-        ...(filters.minPrice !== undefined ? { gte: filters.minPrice } : {}),
-        ...(filters.maxPrice !== undefined ? { lte: filters.maxPrice } : {}),
-      };
-    }
     const records = await this.prisma.event.findMany({
-      where,
+      where: buildEventSearchWhere(filters, now),
       orderBy: { startsAt: 'asc' },
     });
     return records.map(toDomainEvent);
