@@ -1,0 +1,67 @@
+import request from 'supertest';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { createApp } from '../../src/app';
+import { authHeaderFor } from '../helpers/auth';
+import { resetDb } from '../helpers/db';
+import { buildCreateEventInput } from '../helpers/factories';
+
+describe('GET /api/events/search', () => {
+  beforeEach(async () => {
+    await resetDb();
+  });
+
+  it('returns 401 when unauthenticated', async () => {
+    const app = createApp();
+    const response = await request(app).get('/api/events/search?name=rock');
+    expect(response.status).toBe(401);
+  });
+
+  it('filters by name using partial, case-insensitive matching', async () => {
+    const app = createApp();
+    const adminAuth = authHeaderFor('ADMIN');
+    const userAuth = authHeaderFor('USER');
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'ROCK-1',
+          name: 'Indie Rock Night',
+          startsAt: '2099-08-10T18:00:00.000Z',
+        }),
+      );
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'ROCK-2',
+          name: 'Acoustic ROCK Jam',
+          startsAt: '2099-07-10T18:00:00.000Z',
+        }),
+      );
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'JAZZ-1',
+          name: 'Jazz Evening',
+          startsAt: '2099-06-10T18:00:00.000Z',
+        }),
+      );
+
+    const response = await request(app)
+      .get('/api/events/search?name=rock')
+      .set('Authorization', userAuth);
+
+    expect(response.status).toBe(200);
+    expect(response.body.map((e: { eventCode: string }) => e.eventCode)).toEqual([
+      'ROCK-2',
+      'ROCK-1',
+    ]);
+  });
+});
