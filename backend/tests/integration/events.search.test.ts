@@ -369,4 +369,39 @@ describe('GET /api/events/search', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual([]);
   });
+
+  it('excludes past events from search results', async () => {
+    const app = createApp();
+    const adminAuth = authHeaderFor('ADMIN');
+    const userAuth = authHeaderFor('USER');
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'PAST-EV',
+          name: 'Annual Summit',
+          startsAt: '2020-01-01T10:00:00.000Z',
+        }),
+      );
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'FUT-EV',
+          name: 'Annual Summit',
+          startsAt: '2099-07-01T10:00:00.000Z',
+        }),
+      );
+
+    const response = await request(app)
+      .get('/api/events/search?name=Summit&dateFrom=2019-01-01T00:00:00.000Z')
+      .set('Authorization', userAuth);
+
+    expect(response.status).toBe(200);
+    expect(response.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['FUT-EV']);
+  });
 });
