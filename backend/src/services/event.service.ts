@@ -13,6 +13,15 @@ export interface CreateEventInput {
   seatsAvailable: number;
 }
 
+export interface UpdateEventInput {
+  eventCode?: string;
+  name?: string;
+  venue?: string;
+  category?: EventCategory;
+  startsAt?: string | Date;
+  ticketPrice?: number;
+}
+
 /**
  * Application service handling event lifecycle operations.
  */
@@ -48,5 +57,12 @@ export class EventService {
       ticketPrice: input.ticketPrice,
       seatsAvailable: input.seatsAvailable,
     });
+  }
+
+  /**
+   * Updates only the provided fields of an existing event.
+   */
+  async update(_id: string, _input: UpdateEventInput): Promise<Event> {
+    throw new Error('Not implemented');
   }
 }

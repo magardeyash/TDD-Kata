@@ -70,4 +70,29 @@ describe('EventService', () => {
     const upcoming = await service.listUpcoming();
     expect(upcoming.map((e) => e.id)).toEqual([earlier.id, later.id]);
   });
+
+  it('updates only the provided fields and preserves others', async () => {
+    const eventRepo = new FakeEventRepository();
+    const service = new EventService(eventRepo);
+    const created = await service.create(
+      buildCreateEventInput({
+        eventCode: 'ORIG-1',
+        name: 'Original Name',
+        venue: 'Original Venue',
+        ticketPrice: 500,
+      }),
+    );
+
+    const updated = await service.update(created.id, {
+      name: 'Updated Name',
+      ticketPrice: 750,
+    });
+
+    expect(updated.id).toBe(created.id);
+    expect(updated.eventCode).toBe('ORIG-1');
+    expect(updated.name).toBe('Updated Name');
+    expect(updated.venue).toBe('Original Venue');
+    expect(updated.ticketPrice).toBe(750);
+    expect(updated.seatsAvailable).toBe(created.seatsAvailable);
+  });
 });
