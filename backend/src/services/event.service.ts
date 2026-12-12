@@ -1,6 +1,6 @@
 import { ConflictError } from '../domain/errors';
 import { Event, EventCategory } from '../domain/event';
-import { EventRepository, ListUpcomingOptions } from '../repositories/event.repository';
+import { EventRepository, ListUpcomingOptions, UpdateEventData } from '../repositories/event.repository';
 import { Clock, SystemClock } from '../utils/clock';
 
 export interface CreateEventInput {
@@ -62,7 +62,17 @@ export class EventService {
   /**
    * Updates only the provided fields of an existing event.
    */
-  async update(_id: string, _input: UpdateEventInput): Promise<Event> {
-    throw new Error('Not implemented');
+  async update(id: string, input: UpdateEventInput): Promise<Event> {
+    const data: UpdateEventData = {};
+    if (input.eventCode !== undefined) data.eventCode = input.eventCode.trim();
+    if (input.name !== undefined) data.name = input.name.trim();
+    if (input.venue !== undefined) data.venue = input.venue.trim();
+    if (input.category !== undefined) data.category = input.category;
+    if (input.startsAt !== undefined) {
+      data.startsAt = input.startsAt instanceof Date ? input.startsAt : new Date(input.startsAt);
+    }
+    if (input.ticketPrice !== undefined) data.ticketPrice = input.ticketPrice;
+
+    return this.events.update(id, data);
   }
 }

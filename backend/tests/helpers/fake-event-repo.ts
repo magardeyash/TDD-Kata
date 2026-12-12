@@ -3,6 +3,7 @@ import {
   CreateEventData,
   EventRepository,
   ListUpcomingOptions,
+  UpdateEventData,
 } from '../../src/repositories/event.repository';
 
 export interface CreateEventInput {
@@ -56,6 +57,21 @@ export class FakeEventRepository implements EventRepository {
     };
     this.events.push(event);
     return event;
+  }
+
+  async update(id: string, data: UpdateEventData): Promise<Event> {
+    const index = this.events.findIndex((event) => event.id === id);
+    if (index === -1) {
+      throw new Error(`Event ${id} not found`);
+    }
+    const existing = this.events[index];
+    const updated: Event = {
+      ...existing,
+      ...data,
+      updatedAt: new Date('2026-06-01T10:05:00.000Z'),
+    };
+    this.events[index] = updated;
+    return updated;
   }
 
   getAll(): Event[] {

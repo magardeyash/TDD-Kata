@@ -1,7 +1,12 @@
 import { Event as PrismaEvent, Prisma, PrismaClient } from '@prisma/client';
 import { ConflictError } from '../domain/errors';
 import { Event, EventCategory } from '../domain/event';
-import { CreateEventData, EventRepository, ListUpcomingOptions } from './event.repository';
+import {
+  CreateEventData,
+  EventRepository,
+  ListUpcomingOptions,
+  UpdateEventData,
+} from './event.repository';
 
 function toDomainEvent(record: PrismaEvent): Event {
   return {
@@ -64,6 +69,21 @@ export class PrismaEventRepository implements EventRepository {
           ticketPrice: input.ticketPrice,
           seatsAvailable: input.seatsAvailable,
         },
+      });
+      return toDomainEvent(record);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictError('Event code already exists', 'EVENT_CODE_ALREADY_EXISTS');
+      }
+      throw error;
+    }
+  }
+
+  async update(id: string, data: UpdateEventData): Promise<Event> {
+    try {
+      const record = await this.prisma.event.update({
+        where: { id },
+        data,
       });
       return toDomainEvent(record);
     } catch (error) {

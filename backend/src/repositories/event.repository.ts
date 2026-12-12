@@ -10,6 +10,15 @@ export interface CreateEventData {
   seatsAvailable: number;
 }
 
+export interface UpdateEventData {
+  eventCode?: string;
+  name?: string;
+  venue?: string;
+  category?: EventCategory;
+  startsAt?: Date;
+  ticketPrice?: number;
+}
+
 export interface ListUpcomingOptions {
   limit?: number;
   offset?: number;
@@ -23,4 +32,5 @@ export interface EventRepository {
   findById(id: string): Promise<Event | null>;
   findUpcoming(now: Date, options?: ListUpcomingOptions): Promise<Event[]>;
   create(input: CreateEventData): Promise<Event>;
+  update(id: string, data: UpdateEventData): Promise<Event>;
 }
