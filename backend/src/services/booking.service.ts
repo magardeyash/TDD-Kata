@@ -1,5 +1,5 @@
 import { Booking, BookingWithEvent } from '../domain/booking';
-import { ForbiddenError } from '../domain/errors';
+import { ConflictError, ForbiddenError } from '../domain/errors';
 import { BookingRepository } from '../repositories/booking.repository';
 import { EventRepository } from '../repositories/event.repository';
 import { Clock, SystemClock } from '../utils/clock';
@@ -43,6 +43,9 @@ export class BookingService {
     const booking = await this.bookings.findById(bookingId);
     if (booking && booking.userId !== userId) {
       throw new ForbiddenError('You can only cancel your own bookings');
+    }
+    if (booking && booking.status === 'cancelled') {
+      throw new ConflictError('Booking is already cancelled', 'BOOKING_ALREADY_CANCELLED');
     }
     const cancelled = await this.bookings.markCancelled(bookingId, this.clock.now());
     if (booking) {
