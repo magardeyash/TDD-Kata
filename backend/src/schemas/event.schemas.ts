@@ -17,6 +17,6 @@ export const createEventSchema = z.object({
 
 export type CreateEventBody = z.infer<typeof createEventSchema>;
 
-export const updateEventSchema = createEventSchema.partial();
+export const updateEventSchema = createEventSchema.omit({ seatsAvailable: true }).partial();
 
 export type UpdateEventBody = z.infer<typeof updateEventSchema>;
