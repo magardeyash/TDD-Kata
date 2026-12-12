@@ -134,4 +134,66 @@ describe('GET /api/events/search', () => {
     expect(response.status).toBe(200);
     expect(response.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['CAT-2']);
   });
+
+  it('filters by dateFrom only, dateTo only, and both with inclusive edges', async () => {
+    const app = createApp();
+    const adminAuth = authHeaderFor('ADMIN');
+    const userAuth = authHeaderFor('USER');
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'DATE-1',
+          startsAt: '2099-05-01T10:00:00.000Z',
+        }),
+      );
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'DATE-2',
+          startsAt: '2099-06-01T10:00:00.000Z',
+        }),
+      );
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'DATE-3',
+          startsAt: '2099-07-01T10:00:00.000Z',
+        }),
+      );
+
+    const fromOnly = await request(app)
+      .get('/api/events/search?dateFrom=2099-06-01T10:00:00.000Z')
+      .set('Authorization', userAuth);
+    expect(fromOnly.status).toBe(200);
+    expect(fromOnly.body.map((e: { eventCode: string }) => e.eventCode)).toEqual([
+      'DATE-2',
+      'DATE-3',
+    ]);
+
+    const toOnly = await request(app)
+      .get('/api/events/search?dateTo=2099-06-01T10:00:00.000Z')
+      .set('Authorization', userAuth);
+    expect(toOnly.status).toBe(200);
+    expect(toOnly.body.map((e: { eventCode: string }) => e.eventCode)).toEqual([
+      'DATE-1',
+      'DATE-2',
+    ]);
+
+    const both = await request(app)
+      .get(
+        '/api/events/search?dateFrom=2099-06-01T10:00:00.000Z&dateTo=2099-06-01T10:00:00.000Z',
+      )
+      .set('Authorization', userAuth);
+    expect(both.status).toBe(200);
+    expect(both.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['DATE-2']);
+  });
 });
