@@ -22,6 +22,10 @@ export interface UpdateEventInput {
   ticketPrice?: number;
 }
 
+function toUtcDate(value: string | Date): Date {
+  return value instanceof Date ? value : new Date(value);
+}
+
 /**
  * Application service handling event lifecycle operations.
  */
@@ -43,17 +47,14 @@ export class EventService {
    */
   async create(input: CreateEventInput): Promise<Event> {
     const eventCode = input.eventCode.trim();
-    const existing = await this.events.findByEventCode(eventCode);
-    if (existing) {
-      throw new ConflictError('Event code already exists', 'EVENT_CODE_ALREADY_EXISTS');
-    }
+    await this.assertEventCodeAvailable(eventCode);
 
     return this.events.create({
       eventCode,
       name: input.name.trim(),
       venue: input.venue.trim(),
       category: input.category,
-      startsAt: input.startsAt instanceof Date ? input.startsAt : new Date(input.startsAt),
+      startsAt: toUtcDate(input.startsAt),
       ticketPrice: input.ticketPrice,
       seatsAvailable: input.seatsAvailable,
     });
@@ -63,26 +64,18 @@ export class EventService {
    * Updates only the provided fields of an existing event.
    */
   async update(id: string, input: UpdateEventInput): Promise<Event> {
-    const existing = await this.events.findById(id);
-    if (!existing) {
-      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
-    }
+    await this.requireEvent(id);
 
     const data: UpdateEventData = {};
     if (input.eventCode !== undefined) {
       const eventCode = input.eventCode.trim();
-      const existingWithCode = await this.events.findByEventCode(eventCode);
-      if (existingWithCode && existingWithCode.id !== id) {
-        throw new ConflictError('Event code already exists', 'EVENT_CODE_ALREADY_EXISTS');
-      }
+      await this.assertEventCodeAvailable(eventCode, id);
       data.eventCode = eventCode;
     }
     if (input.name !== undefined) data.name = input.name.trim();
     if (input.venue !== undefined) data.venue = input.venue.trim();
     if (input.category !== undefined) data.category = input.category;
-    if (input.startsAt !== undefined) {
-      data.startsAt = input.startsAt instanceof Date ? input.startsAt : new Date(input.startsAt);
-    }
+    if (input.startsAt !== undefined) data.startsAt = toUtcDate(input.startsAt);
     if (input.ticketPrice !== undefined) data.ticketPrice = input.ticketPrice;
 
     return this.events.update(id, data);
@@ -92,10 +85,7 @@ export class EventService {
    * Deletes an existing event by id.
    */
   async delete(id: string): Promise<void> {
-    const existing = await this.events.findById(id);
-    if (!existing) {
-      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
-    }
+    await this.requireEvent(id);
     await this.events.delete(id);
   }
 
@@ -108,10 +98,22 @@ export class EventService {
         { field: 'seats', message: 'Must be an integer >= 1' },
       ]);
     }
+    await this.requireEvent(id);
+    return this.events.addSeats(id, seats);
+  }
+
+  private async requireEvent(id: string): Promise<Event> {
     const existing = await this.events.findById(id);
     if (!existing) {
       throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
     }
-    return this.events.addSeats(id, seats);
+    return existing;
+  }
+
+  private async assertEventCodeAvailable(eventCode: string, excludeId?: string): Promise<void> {
+    const existing = await this.events.findByEventCode(eventCode);
+    if (existing && existing.id !== excludeId) {
+      throw new ConflictError('Event code already exists', 'EVENT_CODE_ALREADY_EXISTS');
+    }
   }
 }
