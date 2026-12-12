@@ -1,4 +1,5 @@
 import jwt, { SignOptions } from 'jsonwebtoken';
+import { UnauthorizedError } from '../domain/errors';
 
 export interface TokenPayload {
   userId: string;
@@ -27,10 +28,20 @@ export class JwtTokenService implements TokenService {
   }
 
   verify(token: string): TokenPayload {
-    const decoded = jwt.verify(token, this.secret) as jwt.JwtPayload;
-    return {
-      userId: String(decoded.userId),
-      role: decoded.role as 'USER' | 'ADMIN',
-    };
+    try {
+      const decoded = jwt.verify(token, this.secret);
+      if (typeof decoded === 'string' || !decoded.userId || !decoded.role) {
+        throw new UnauthorizedError('Invalid authentication token');
+      }
+      return {
+        userId: String(decoded.userId),
+        role: decoded.role as 'USER' | 'ADMIN',
+      };
+    } catch (error) {
+      if (error instanceof UnauthorizedError) {
+        throw error;
+      }
+      throw new UnauthorizedError('Invalid or expired authentication token');
+    }
   }
 }
