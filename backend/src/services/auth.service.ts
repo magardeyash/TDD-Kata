@@ -1,3 +1,4 @@
+import { ConflictError } from '../domain/errors';
 import { PasswordHasher } from '../utils/password-hasher';
 import { TokenService } from '../utils/token-service';
 
@@ -40,10 +41,16 @@ export class AuthService {
    * Registers a new standard USER account with a hashed password.
    */
   async register(input: RegisterInput): Promise<UserRecord> {
+    const email = input.email.trim().toLowerCase();
+    const existing = await this.users.findByEmail(email);
+    if (existing) {
+      throw new ConflictError('Email is already registered', 'EMAIL_ALREADY_EXISTS');
+    }
+
     const passwordHash = await this.passwordHasher.hash(input.password);
     return this.users.create({
-      name: input.name,
-      email: input.email,
+      name: input.name.trim(),
+      email,
       passwordHash,
       role: 'USER',
     });
