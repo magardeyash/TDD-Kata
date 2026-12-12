@@ -18,6 +18,8 @@ export function validateTicketCount(tickets: unknown, seatsAvailable: number): v
   }
 }
 
-export function assertEventBookable(_startsAt: Date, _now: Date): void {
-  // minimal stub for RED test
+export function assertEventBookable(startsAt: Date, now: Date): void {
+  if (startsAt.getTime() <= now.getTime()) {
+    throw new ConflictError('Event has already started', 'EVENT_ALREADY_STARTED');
+  }
 }
