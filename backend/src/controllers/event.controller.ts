@@ -66,7 +66,23 @@ export class EventController {
         typeof req.query.dateTo === 'string' && req.query.dateTo.trim()
           ? new Date(req.query.dateTo.trim())
           : undefined;
-      const events = await this.eventService.search({ name, venue, category, dateFrom, dateTo });
+      const minPrice =
+        typeof req.query.minPrice === 'string' && req.query.minPrice.trim()
+          ? Number(req.query.minPrice.trim())
+          : undefined;
+      const maxPrice =
+        typeof req.query.maxPrice === 'string' && req.query.maxPrice.trim()
+          ? Number(req.query.maxPrice.trim())
+          : undefined;
+      const events = await this.eventService.search({
+        name,
+        venue,
+        category,
+        dateFrom,
+        dateTo,
+        minPrice,
+        maxPrice,
+      });
       res.status(200).json(events);
     } catch (error) {
       next(error);

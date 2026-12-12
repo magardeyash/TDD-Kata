@@ -30,6 +30,8 @@ export interface EventSearchFilters {
   category?: EventCategory;
   dateFrom?: Date;
   dateTo?: Date;
+  minPrice?: number;
+  maxPrice?: number;
 }
 
 /**

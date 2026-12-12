@@ -72,6 +72,12 @@ export class FakeEventRepository implements EventRepository {
         ) {
           return false;
         }
+        if (filters.minPrice !== undefined && event.ticketPrice < filters.minPrice) {
+          return false;
+        }
+        if (filters.maxPrice !== undefined && event.ticketPrice > filters.maxPrice) {
+          return false;
+        }
         return true;
       })
       .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());

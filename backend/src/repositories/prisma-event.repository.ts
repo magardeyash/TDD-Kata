@@ -75,6 +75,12 @@ export class PrismaEventRepository implements EventRepository {
         ...(filters.dateTo !== undefined ? { lte: filters.dateTo } : {}),
       };
     }
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+      where.ticketPrice = {
+        ...(filters.minPrice !== undefined ? { gte: filters.minPrice } : {}),
+        ...(filters.maxPrice !== undefined ? { lte: filters.maxPrice } : {}),
+      };
+    }
     const records = await this.prisma.event.findMany({
       where,
       orderBy: { startsAt: 'asc' },
