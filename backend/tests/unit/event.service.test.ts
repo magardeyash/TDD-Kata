@@ -95,4 +95,20 @@ describe('EventService', () => {
     expect(updated.ticketPrice).toBe(750);
     expect(updated.seatsAvailable).toBe(created.seatsAvailable);
   });
+
+  it('rejects updating eventCode to one owned by another event, but allows its own code (R1)', async () => {
+    const eventRepo = new FakeEventRepository();
+    const service = new EventService(eventRepo);
+    const eventA = await service.create(buildCreateEventInput({ eventCode: 'CODE-A' }));
+    const eventB = await service.create(buildCreateEventInput({ eventCode: 'CODE-B' }));
+
+    await expect(service.update(eventB.id, { eventCode: 'code-a' })).rejects.toThrow(ConflictError);
+
+    const storedB = await eventRepo.findById(eventB.id);
+    expect(storedB?.eventCode).toBe('CODE-B');
+
+    const updatedA = await service.update(eventA.id, { eventCode: 'code-a', name: 'Renamed A' });
+    expect(updatedA.eventCode).toBe('code-a');
+    expect(updatedA.name).toBe('Renamed A');
+  });
 });
