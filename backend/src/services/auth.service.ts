@@ -1,4 +1,5 @@
 import { ConflictError } from '../domain/errors';
+import { PublicUser, toPublicUser, User, UserRole } from '../domain/user';
 import { PasswordHasher } from '../utils/password-hasher';
 import { TokenService } from '../utils/token-service';
 
@@ -8,23 +9,14 @@ export interface RegisterInput {
   password: string;
 }
 
-export interface UserRecord {
-  id: string;
-  name: string;
-  email: string;
-  passwordHash: string;
-  role: 'USER' | 'ADMIN';
-  createdAt: Date;
-}
-
 interface UserStore {
-  findByEmail(email: string): Promise<UserRecord | null>;
+  findByEmail(email: string): Promise<User | null>;
   create(input: {
     name: string;
     email: string;
     passwordHash: string;
-    role?: 'USER' | 'ADMIN';
-  }): Promise<UserRecord>;
+    role?: UserRole;
+  }): Promise<User>;
 }
 
 /**
@@ -40,7 +32,7 @@ export class AuthService {
   /**
    * Registers a new standard USER account with a hashed password.
    */
-  async register(input: RegisterInput): Promise<UserRecord> {
+  async register(input: RegisterInput): Promise<PublicUser> {
     const email = input.email.trim().toLowerCase();
     const existing = await this.users.findByEmail(email);
     if (existing) {
@@ -48,12 +40,14 @@ export class AuthService {
     }
 
     const passwordHash = await this.passwordHasher.hash(input.password);
-    return this.users.create({
+    const created = await this.users.create({
       name: input.name.trim(),
       email,
       passwordHash,
       role: 'USER',
     });
+
+    return toPublicUser(created);
   }
 
   getTokenService(): TokenService {
