@@ -99,4 +99,39 @@ describe('GET /api/events/search', () => {
     expect(response.status).toBe(200);
     expect(response.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['VEN-1']);
   });
+
+  it('filters by category', async () => {
+    const app = createApp();
+    const adminAuth = authHeaderFor('ADMIN');
+    const userAuth = authHeaderFor('USER');
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'CAT-1',
+          category: 'concert',
+          startsAt: '2099-07-01T18:00:00.000Z',
+        }),
+      );
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'CAT-2',
+          category: 'sports',
+          startsAt: '2099-08-01T18:00:00.000Z',
+        }),
+      );
+
+    const response = await request(app)
+      .get('/api/events/search?category=sports')
+      .set('Authorization', userAuth);
+
+    expect(response.status).toBe(200);
+    expect(response.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(['CAT-2']);
+  });
 });
