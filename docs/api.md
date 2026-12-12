@@ -151,3 +151,24 @@ Increments `seatsAvailable` by a positive integer `seats`.
 - `401 Unauthorized` — Missing or invalid JWT.
 - `403 Forbidden` — Caller does not have `ADMIN` role.
 - `404 Not Found` — `EVENT_NOT_FOUND`.
+
+## Bookings
+
+### `POST /api/events/:id/book` (authenticated)
+
+Books `tickets` seats for an upcoming event atomically, snapshotting `totalPrice = ticketPrice * tickets` at booking time.
+
+**Request Body:**
+
+```json
+{
+  "tickets": 2
+}
+```
+
+**Responses:**
+- `201 Created` — Confirmed booking object (`id`, `userId`, `eventId`, `tickets`, `totalPrice`, `bookedAt`, `status`, `cancelledAt`).
+- `400 Bad Request` — `VALIDATION_ERROR` (`tickets` must be an integer `>= 1`).
+- `401 Unauthorized` — Missing or invalid JWT.
+- `404 Not Found` — `EVENT_NOT_FOUND`.
+- `409 Conflict` — `INSUFFICIENT_SEATS` (requested tickets exceed `seatsAvailable` or sold out) or `EVENT_ALREADY_STARTED` (`startsAt <= now`).
