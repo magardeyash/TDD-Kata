@@ -114,4 +114,45 @@ describe('POST /api/events/:id/book', () => {
     const unchanged = await testPrisma.event.findUnique({ where: { id: eventId } });
     expect(unchanged?.seatsAvailable).toBe(3);
   });
+
+  it('returns 409 for past event, 401 for anonymous, and 404 for unknown event', async () => {
+    const app = createApp();
+    const adminAuth = authHeaderFor('ADMIN');
+
+    const registerRes = await request(app).post('/api/auth/register').send({
+      name: 'Carol',
+      email: 'carol@example.com',
+      password: 'Password123!',
+    });
+    const userAuth = authHeaderFor('USER', registerRes.body.id as string);
+
+    const pastEventRes = await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'BOOK-PAST',
+          startsAt: '2020-01-01T09:00:00.000Z',
+        }),
+      );
+
+    const pastRes = await request(app)
+      .post(`/api/events/${pastEventRes.body.id}/book`)
+      .set('Authorization', userAuth)
+      .send({ tickets: 1 });
+    expect(pastRes.status).toBe(409);
+    expect(pastRes.body.error.code).toBe('EVENT_ALREADY_STARTED');
+
+    const anonRes = await request(app)
+      .post(`/api/events/${pastEventRes.body.id}/book`)
+      .send({ tickets: 1 });
+    expect(anonRes.status).toBe(401);
+
+    const missingRes = await request(app)
+      .post('/api/events/non-existent-id/book')
+      .set('Authorization', userAuth)
+      .send({ tickets: 1 });
+    expect(missingRes.status).toBe(404);
+    expect(missingRes.body.error.code).toBe('EVENT_NOT_FOUND');
+  });
 });
