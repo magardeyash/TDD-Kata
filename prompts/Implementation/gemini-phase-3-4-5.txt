@@ -1,0 +1,317 @@
+Read AGENTS.md, plan.md, and docs/decisions.md fully. Phase 0 (Foundation), Phase 1 (Authentication), and Phase 2 (Events CRUD & seats,
+      commits 1–94 + docs/api.md) are already complete and committed.
+
+      We are now starting **Phase 3: Search (commits 95–114)** from plan.md.
+
+      You have my permission to implement and commit commits **95 through 113** sequentially in strict RED → GREEN → REFACTOR → DOCS order
+      following plan.md (skip commit 114 for `prompts/`, which I will export and commit myself per AGENTS.md section 11).
+
+      Follow these rules strictly for every commit:
+      1. Never skip a RED failure check: run the targeted Vitest file (`npx vitest run ...`) and confirm it fails for the right reason
+      (assertion failure or minimal stub error, never a syntax/import typo) before committing `[RED]`.
+      2. Write the minimum production code for `[GREEN]`, run the relevant tests + `npm run lint` + `npm run typecheck`, and verify everything
+      passes before committing `[GREEN]`.
+      3. For `[REFACTOR]` (commit 112), run the full backend suite (`npm test`), `npm run lint`, and `npm run typecheck` before committing.
+      4. Use Conventional Commits matching `plan.md` with `[RED]`, `[GREEN]`, `[REFACTOR]` tags and the `--trailer "Co-authored-by: Gemini
+      <gemini@users.noreply.github.com>"` trailer.
+      5. Follow all locked-in decisions in `AGENTS.md` and `docs/decisions.md`:
+         - Register `GET /api/events/search` **before** `/:id` routes in `event.routes.ts` so `/search` is never captured as `:id`.
+         - Protected by `authenticate` (any authenticated user).
+         - Optional combinable filters (AND semantics): `name`, `venue` (case-insensitive partial match — handle SQLite case-insensitivity
+         properly), `category`, `dateFrom`, `dateTo` (inclusive edges), `minPrice`, `maxPrice` (inclusive edges).
+         - Validate query params with Zod (`400 VALIDATION_ERROR` when `dateFrom > dateTo`, `minPrice > maxPrice`, or invalid
+         types/dates/categories).
+         - Search results must exclude past events (`startsAt > now` using injected `Clock`), sorted by `startsAt` ascending.
+         - Return `200` with `[]` when no events match.
+      6. Update `docs/api.md` in commit 113 (`docs(api): document search parameters`), then stop at **CHECKPOINT 3** with a summary of commits,
+      test results, and a reminder for me to export the Phase 3 chat into `prompts/` (commit 114).
+
+○ Thought for 1m 6s (Query builder logic currently embedded within the repository needs extraction to improve modularity. Isolating `buildEventSearchWh...)
+● Explored 2 files (plan.md, decisions.md)
+● Ran 5 commands (+1 · git -C C:\Users\dell\Desktop\Incubyte\TDD-Kata status · cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend && npm test: failed...)
+… 99 more actions (15 reads, 42 edits, 32 commands, 10 tasks: 7 failed) …
+● Edited 2 files (event-query.ts, prisma-event.repository.ts)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint...) (ctrl+o to expand)
+
+▸ Thought for 3s, 268 tokens
+
+  Running the full backend test suite (npm test), npm run lint, and npm run typecheck to verify the [REFACTOR] step (commit 112) before committing and
+  updating docs/api.md.
+
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git add backend/src/repositories/event-query.ts backend/src/repositories/prisma-event.repository.ts;...)
+● Edited 1 file (api.md)
+● Ran 2 commands (+1 · cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git log -n 17 --oneline; git status --short) (ctrl+o to expand)
+
+  CHECKPOINT 3 reached. Phase 3 (Search) is complete through commit f0793f8 (docs(api): document search parameters), with all commits following strict
+  RED → GREEN → REFACTOR → DOCS order and Co-authored-by: Gemini <gemini@users.noreply.github.com> trailers.
+
+  Implemented Behaviour
+
+  • Registered GET /api/events/search before /:id routes in TDD-Kata/backend/src/routes/event.routes.ts behind authenticate.
+  • Added Zod query validation in TDD-Kata/backend/src/schemas/search.schemas.ts returning 400 VALIDATION_ERROR for invalid types/formats, unknown
+  categories, dateFrom > dateTo, or minPrice > maxPrice.
+  • Implemented optional combinable filters (name, venue, category, dateFrom, dateTo, minPrice, maxPrice) with AND semantics, case-insensitive partial
+  name/venue matching, inclusive date/price bounds, startsAt > now filtering via injected Clock, and startsAt ascending order.
+  • Extracted Prisma query construction into TDD-Kata/backend/src/repositories/event-query.ts.
+  • Added integration tests in TDD-Kata/backend/tests/integration/events.search.test.ts and updated TDD-Kata/docs/api.md.
+
+  Phase 3 Commits
+
+  1. 47f9b23 — test(search): filter by name, partial and case-insensitive [RED]
+  2. f2cc6ab — feat(search): add search route and name filter [GREEN]
+  3. 18a16ed — test(search): filter by venue [RED]
+  4. d442432 — feat(search): venue filter [GREEN]
+  5. 49b578f — test(search): filter by category [RED]
+  6. 278886b — feat(search): category filter [GREEN]
+  7. c1bae54 — test(search): date range with from only, to only and both inclusive [RED]
+  8. 4286cd8 — feat(search): dateFrom and dateTo filters [GREEN]
+  9. 27df511 — test(search): price range with min only, max only and both [RED]
+  10. 2937066 — feat(search): minPrice and maxPrice filters [GREEN]
+  11. 547e54a — test(search): combined filters use AND (passed immediately; kept as regression test without fake GREEN)
+  12. 6da4ea1 — test(search): invalid ranges return 400 [RED]
+  13. 3f01a61 — feat(search): validate query ranges with Zod [GREEN]
+  14. 4f84fdc — test(search): no match returns 200 with empty list (passed immediately; kept as regression test)
+  15. e73f45b — test(search): results exclude past events [RED]
+  16. 541bc9b — feat(search): restrict search to upcoming events [GREEN]
+  17. 97ea45d — refactor(search): extract query builder [REFACTOR]
+  18. f0793f8 — docs(api): document search parameters
+
+  Verification Results
+
+  Ran after the final code refactor (97ea45d):
+
+  • npm test (in backend/): 20 passed (20) test files, 71 passed (71) tests (including all 10 tests in
+  TDD-Kata/backend/tests/integration/events.search.test.ts).
+  • npm run lint: passed with 0 errors.
+  • npm run typecheck (tsc --noEmit): passed with 0 errors.
+
+  Next Step (Your Action)
+
+  Please export this Phase 3 AI chat session into prompts/ and commit it as commit 114 (docs(prompts): add session export for phase 3). Let me know when
+  you're ready to begin Phase 4: Booking.
+
+────────────────────────────────────────────────────────────
+> now similar fashion me phase 4 bhi implement kar de
+
+○ Thought for 51.0s (Initial calculation logic embedded within the booking service represents a domain rule requiring extraction. Moving this pricing c...)
+● Explored 4 files (errors.ts, event.ts, db.ts, +1)
+● Edited 2 files (booking-rules.ts, booking-rules.test.ts)
+… 71 more actions (30 edits, 40 commands, 1 task: 9 failed) …
+● Edited 2 files (booking-rules.ts, booking.service.ts)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint...) (ctrl+o to expand)
+
+  Running the full backend test suite (npm test), npm run lint, and npm run typecheck to verify the [REFACTOR] step (commit 136) before moving on to the
+  booking API endpoints and concurrency tests.
+
+○ Thought for 2m 20s (Thebooking repository duplicates SQLite transaction retry and queue logic that should be centralized. Extracting a transaction ru...)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git add backend/src/domain/booking-rules.ts backend/src/services/booking.service.ts; git commit -m "...)
+● Edited 1 file (bookings.create.test.ts)
+… 63 more actions (2 reads, 27 edits, 24 commands, 10 tasks: 11 failed) …
+● Edited 2 files (transaction-runner.ts, prisma-booking.repository.ts)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint...) (ctrl+o to expand)
+
+  Running the full backend test suite (npm test), npm run lint, and npm run typecheck to verify the TransactionRunner refactor (commit 146) before
+  committing and finishing Phase 4 docs + the 5x concurrency verification.
+
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git add backend/src/repositories/transaction-runner.ts backend/src/repositories/prisma-booking.repos...)
+● Edited 1 file (api.md)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git add docs/api.md; git commit -m "docs(api): document booking endpoint and error codes" -m "Docume...)
+● Edited 1 file (decisions.md)
+● Ran 2 commands (cd C:\Users\dell\Des... ×2) (ctrl+o to expand)
+
+  Running bookings.concurrency.test.ts 5 times in a row to verify CHECKPOINT 4. I'll report the final summary once all 5 runs complete.
+
+  CHECKPOINT 4 reached. Phase 4 (Booking) is complete through commit 1e90650 (docs(decisions): record concurrency approach), following strict RED → GREEN
+  → REFACTOR → DOCS order with Co-authored-by: Gemini <gemini@users.noreply.github.com> trailers.
+
+  Implemented Behaviour
+
+  • Domain rules (TDD-Kata/backend/src/domain/booking-rules.ts):
+      • validateTicketCount enforces integer >= 1 (400 VALIDATION_ERROR) and <= seatsAvailable (409 INSUFFICIENT_SEATS, R2).
+      • assertEventBookable rejects past or equal-to-now events (409 EVENT_ALREADY_STARTED, R3).
+      • calculateBookingTotal computes ticketPrice * tickets rounded to 2 decimal places (R4).
+  • Domain & Persistence (TDD-Kata/backend/src/domain/booking.ts, TDD-Kata/backend/src/repositories/booking.repository.ts,
+  TDD-Kata/backend/src/repositories/prisma-booking.repository.ts, TDD-Kata/backend/src/repositories/transaction-runner.ts):
+      • PrismaBookingRepository.bookAtomically uses PrismaTransactionRunner with an atomic conditional UPDATE Event SET seatsAvailable = seatsAvailable -
+      ? WHERE id = ? AND seatsAvailable >= ?, verified row-count check (INSUFFICIENT_SEATS), and SQLite lock retry/serialization (R7).
+      • Snapshots totalPrice at booking time (R4).
+  • Service, Controller & Route (TDD-Kata/backend/src/services/booking.service.ts, TDD-Kata/backend/src/controllers/booking.controller.ts,
+  TDD-Kata/backend/src/routes/event.routes.ts, TDD-Kata/backend/src/app.ts):
+      • Added POST /api/events/:id/book behind authenticate, returning 201 with the confirmed booking, or 400 / 401 / 404 / 409 on invalid or conflicting
+      requests.
+  • Tests & Docs:
+      • Unit tests: TDD-Kata/backend/tests/unit/booking-rules.test.ts, TDD-Kata/backend/tests/unit/booking.service.test.ts
+      • Integration & concurrency tests: TDD-Kata/backend/tests/integration/bookings.create.test.ts,
+      TDD-Kata/backend/tests/integration/bookings.concurrency.test.ts
+      • Documentation: TDD-Kata/docs/api.md, TDD-Kata/docs/decisions.md
+
+
+  Phase 4 Commits
+
+  1. ed8b7fb — test(booking): ticket count rejects zero and negative (R2) [RED]
+  2. 31871a0 — feat(booking): validateTicketCount minimum [GREEN]
+  3. 6a8847a — test(booking): ticket count rejects decimals [RED]
+  4. 8e2a60e — feat(booking): require integer tickets [GREEN]
+  5. 9a284d0 — test(booking): ticket count rejects string, null and missing [RED]
+  6. 21d3feb — feat(booking): require numeric tickets [GREEN]
+  7. d00baac — test(booking): ticket count above seats available is rejected [RED]
+  8. c96d49f — feat(booking): enforce upper bound [GREEN]
+  9. 99292f5 — test(booking): exactly the remaining seats is accepted (boundary) (passed immediately)
+  10. 8b9433e — test(booking): past or equal-to-now start is rejected (R3) [RED]
+  11. 58c7b13 — feat(booking): assertEventBookable using Clock [GREEN]
+  12. a8dbc89 — test(booking): book decreases seats and stores confirmed booking (R4) [RED]
+  13. 8d7226d — feat(booking): BookingService.book [GREEN]
+  14. efd917c — test(booking): totalPrice equals price times tickets [RED]
+  15. 850eb7a — feat(booking): compute total price [GREEN]
+  16. a2f2d2c — test(booking): old booking total unchanged after price update (R4) (passed immediately)
+  17. edfde63 — test(booking): rejection leaves seatsAvailable unchanged [RED]
+  18. 908096a — fix(booking): validate before mutating seats [GREEN]
+  19. 8c38b11 — test(booking): unknown event raises NotFound [RED]
+  20. 6e5d32b — feat(booking): throw NotFound for unknown event [GREEN]
+  21. b934278 — refactor(booking): move rules out of the service [REFACTOR]
+  22. 5d206e2 — test(booking-api): POST /api/events/:id/book returns 201 [RED]
+  23. fc2ea49 — feat(booking-api): Prisma booking repository, controller, route [GREEN]
+  24. f94370d — test(booking-api): invalid tickets return 400, too many return 409, seats unchanged (passed immediately)
+  25. f1834a0 — test(booking-api): past event returns 409; anonymous 401; unknown event 404 (passed immediately)
+  26. 9901bd2 — test(booking): booking the last seats makes the next booking fail as sold out (passed immediately)
+  27. 8555c08 — test(booking): 20 parallel bookings for 5 seats never oversell (R7) [RED]
+  28. 40727a8 — feat(booking): atomic conditional seat decrement in a transaction [GREEN]
+  29. 59b2fe0 — refactor(booking): introduce TransactionRunner abstraction [REFACTOR]
+  30. 635c76c — docs(api): document booking endpoint and error codes
+  31. 1e90650 — docs(decisions): record concurrency approach
+
+  Verification Results
+
+  • Full backend suite (npm test after final code refactor 59b2fe0): 24 passed (24) test files, 87 passed (87) tests; npm run lint passed (0 errors); npm
+  run typecheck passed (0 errors).
+  • CHECKPOINT 4 — 5x consecutive concurrency test (npx vitest run tests/integration/bookings.concurrency.test.ts × 5):
+      • Run 1/5: passed (390ms)
+      • Run 2/5: passed (410ms)
+      • Run 3/5: passed (393ms)
+      • Run 4/5: passed (456ms)
+      • Run 5/5: passed (513ms)
+
+
+  Next Step (Your Action)
+
+  Please export this Phase 4 AI chat session into prompts/ and commit it as commit 149 (docs(prompts): add session export for phase 4). Let me know when
+  you're ready for Phase 5: My bookings and cancellation.
+
+────────────────────────────────────────────────────────────
+> next phase bhi aise hi implement kar de
+
+○ Thought for 17.7s (Tracking test progression through the cancellation cycle. Initial test implementation correctly fails on ownership validation and...)
+● Edited 3 files (booking.ts, booking.service.ts, booking.service.test.ts)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npx vitest run tests/unit/booking.service.test.ts) failed
+… 27 more actions (1 read, 14 edits, 10 commands, 2 tasks: 2 failed) …
+● Edited 2 files (booking.service.ts, cancel.service.test.ts)
+● Ran 1 command, checked 2 tasks (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npx vitest run tests/unit/cancel.service.tes...) (ctrl+o to expand)
+
+  Running cancel.service.test.ts to confirm the RED failure for BookingService.cancel.
+
+○ Thought for 6.0s (Initial inclination points toward implementing seat restoration directly within the cancellation flow. However, failing tests inten...)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git add backend/src/services/booking.service.ts backend/tests/unit/cancel.service.test.ts; git commi...)
+● Edited 4 files (booking.repository.ts, fake-booking-repo.ts, prisma-booking.repository.ts, +1)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npx vitest run tests/unit/cancel.service.test.ts; if ($LASTEXITCODE -ne...) (ctrl+o to expand)
+
+  Running cancel.service.test.ts, npm run lint, and npm run typecheck to verify BookingService.cancel (commit 156).
+
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git add backend/src/repositories/booking.repository.ts backend/src/repositories/prisma-booking.repos...)
+● Edited 1 file (cancel.service.test.ts)
+… 40 more actions (17 edits, 20 commands, 3 tasks: 5 failed) …
+● Edited 2 files (booking-rules.ts, booking.service.ts)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint...) (ctrl+o to expand)
+
+  Running the full backend test suite (npm test), npm run lint, and npm run typecheck to verify the cancellation rules refactor (commit 167) before
+  adding the cancel API endpoint and concurrency tests.
+
+○ Thought for 22.1s (Initial impulse to place validation logic outside the database transaction risks race conditions during concurrent updates. Shifti...)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git add backend/src/domain/booking-rules.ts backend/src/services/booking.service.ts; git commit -m "...)
+● Edited 1 file (bookings.cancel.test.ts)
+… 10 more actions (3 edits, 6 commands, 1 task: 2 failed) …
+● Edited 4 files (booking.repository.ts, prisma-booking.repository.ts, fake-booking-repo.ts, +1)
+● Ran 1 command, checked 1 task (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npx vitest run tests/integration/bookings.con...) (ctrl+o to expand)
+
+⚠ Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 8m15s.
+Error ID: 07dbdbac-2808-4fde-a50a-c89cda0ebb32-697
+
+⚠ Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 8m9s.
+Error ID: 07dbdbac-2808-4fde-a50a-c89cda0ebb32-699
+
+────────────────────────────────────────────────────────────
+> continue
+
+○ Thought for 19.6s (Event deletion logic requires a validation check against confirmed bookings. Extending the event repository interface to query boo...)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git add backend/src/repositories/booking.repository.ts backend/src/repositories/prisma-booking.repos...)
+● Edited 1 file (bookings.cancel.test.ts)
+… 13 more actions (1 read, 5 edits, 6 commands, 1 task: 1 failed) …
+● Edited 1 file (api.md)
+● Ran 2 commands (cd C:\Users\dell\Des... ×2) (ctrl+o to expand)
+
+  Running npm run test:coverage, npm run lint, and npm run typecheck to verify CHECKPOINT 5. I'll share the coverage report and commit summary once it
+  finishes.
+
+  CHECKPOINT 5 reached. Phase 5 (My bookings and cancellation) is complete through commit 2e74831 (docs(api): document cancel and my-bookings), following
+  strict RED → GREEN → REFACTOR → DOCS order with Co-authored-by: Gemini <gemini@users.noreply.github.com> trailers.
+
+  Implemented Behaviour
+
+  • GET /api/bookings/me (TDD-Kata/backend/src/routes/booking.routes.ts, TDD-Kata/backend/src/controllers/booking.controller.ts,
+  TDD-Kata/backend/src/services/booking.service.ts):
+      • Returns only the authenticated caller's bookings, sorted newest first (bookedAt descending), with event summaries
+      (TDD-Kata/backend/src/domain/booking.ts), or [] when none exist.
+  • POST /api/bookings/:id/cancel (TDD-Kata/backend/src/domain/booking-rules.ts, TDD-Kata/backend/src/repositories/prisma-booking.repository.ts):
+      • Enforces ownership (403 FORBIDDEN), confirmed status (409 BOOKING_ALREADY_CANCELLED), pre-start timing via Clock (409 EVENT_ALREADY_STARTED), and
+      existence (404 BOOKING_NOT_FOUND) via assertBookingCancellable.
+      • Runs an atomic conditional UPDATE Booking SET status = 'cancelled', cancelledAt = ? WHERE id = ? AND status = 'confirmed' inside
+      PrismaTransactionRunner, restoring seatsAvailable only once even under concurrent double-cancel requests.
+  • Confirmed-booking deletion guard (TDD-Kata/backend/src/services/event.service.ts, TDD-Kata/backend/src/repositories/prisma-event.repository.ts):
+      • DELETE /api/events/:id rejects with 409 EVENT_HAS_CONFIRMED_BOOKINGS when confirmed bookings exist.
+  • Tests & Docs:
+      • Unit & integration tests: TDD-Kata/backend/tests/unit/booking.service.test.ts, TDD-Kata/backend/tests/unit/cancel.service.test.ts,
+      TDD-Kata/backend/tests/integration/bookings.me.test.ts, TDD-Kata/backend/tests/integration/bookings.cancel.test.ts,
+      TDD-Kata/backend/tests/integration/bookings.concurrency.test.ts, TDD-Kata/backend/tests/integration/events.delete.test.ts
+      • Documentation: TDD-Kata/docs/api.md
+
+
+  Phase 5 Commits
+
+  1. 18fe662 — test(bookings): list returns only the caller's bookings, newest first [RED]
+  2. ee51d56 — feat(bookings): BookingService.listForUser [GREEN]
+  3. d58e108 — test(bookings-api): GET /api/bookings/me returns bookings with event summary [RED]
+  4. cd7dfa7 — feat(bookings-api): my-bookings route [GREEN]
+  5. 3807775 — test(bookings-api): empty list for user with no bookings; 401 anonymous (passed immediately)
+  6. 7908890 — test(cancel): owner cancels, status becomes cancelled with cancelledAt (R5) [RED]
+  7. e647633 — feat(cancel): BookingService.cancel [GREEN]
+  8. 2e40d3a — test(cancel): seats are restored to the event [RED]
+  9. 068c953 — feat(cancel): return tickets to seatsAvailable [GREEN]
+  10. eefcd15 — test(cancel): other user is forbidden and seats unchanged [RED]
+  11. babf26c — feat(cancel): enforce booking ownership [GREEN]
+  12. fee0262 — test(cancel): cancelling twice is rejected, seats restored once [RED]
+  13. 6f7dad1 — feat(cancel): reject already cancelled bookings [GREEN]
+  14. 3a81e0d — test(cancel): cancelling after event start is rejected [RED]
+  15. d589804 — feat(cancel): reject cancellation once event started [GREEN]
+  16. 41a15e8 — test(cancel): unknown booking id raises NotFound [RED]
+  17. 1f8eb89 — feat(cancel): throw NotFound [GREEN]
+  18. 13bcef4 — refactor(cancel): share Clock and ownership rules with booking [REFACTOR]
+  19. 841fce2 — test(cancel-api): POST /api/bookings/:id/cancel 200, 403, 404, 409 [RED]
+  20. f469a51 — feat(cancel-api): cancel controller and route [GREEN]
+  21. d0e7450 — test(cancel): concurrent double cancel restores seats only once [RED]
+  22. c7a0ff9 — feat(cancel): atomic status transition inside a transaction [GREEN]
+  23. 6e54067 — test(cancel): book, cancel, rebook cycle keeps seat counts consistent (passed immediately)
+  24. f751774 — test(event): delete is rejected with 409 when confirmed bookings exist [RED]
+  25. 09c543c — feat(event): protect events with confirmed bookings from deletion [GREEN]
+  26. 2e74831 — docs(api): document cancel and my-bookings
+
+  Verification & Coverage Report (CHECKPOINT 5)
+
+  Ran after the final code edit (09c543c):
+
+  • npm run test:coverage: 27 passed (27) test files, 100 passed (100) tests
+  • Coverage (v8):
+      • All files: 92.85% Stmts | 90.65% Branch | 96.00% Funcs | 92.85% Lines
+      • src/domain: 100% Stmts | 100% Branch | 100% Funcs | 100% Lines
+      • src/services: 100% Stmts | 91.66% Branch | 100% Funcs | 100% Lines
+      • src/routes: 100% Stmts | 100% Branch | 100% Funcs | 100% Lines
+  • npm run lint: passed (0 errors).
+  • npm run typecheck (tsc --noEmit): passed (0 errors).

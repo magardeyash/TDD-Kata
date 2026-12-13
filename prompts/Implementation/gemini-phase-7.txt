@@ -1,0 +1,358 @@
+Read AGENTS.md, plan.md, docs/decisions.md, and docs/api.md fully. Phases 0–6 (Foundation, Authentication, Events CRUD & seats, Search, Booking, My
+      Bookings & Cancellation, and Backend Hardening, commits 1–188) are already complete and committed, and the backend is frozen except for bug fixes.
+
+      We are now starting **Phase 7: Frontend (commits 189–236)** from plan.md.
+
+      You have my permission to implement and commit commits **189 through 236** sequentially in strict CHORE → RED → GREEN → UI → REFACTOR order following
+      plan.md (skipping the `prompts/` export commit, which I will export and commit myself per AGENTS.md section 11).
+
+      Follow these rules strictly for every commit:
+      1. Never skip a RED failure check: run the targeted Vitest file (`cd frontend && npx vitest run ...`) and confirm it fails for the right reason
+      (assertion failure or minimal stub error, never a syntax/import typo) before committing `[RED]`. (If an earlier implementation already covers a RED
+      test, keep it as a `test(...): ...` regression commit noting "Passed immediately" in the commit body.)
+      2. Write the minimum production code for `[GREEN]`, run the relevant tests + `npm run lint` + `npm run typecheck` (and `npm run build` where
+      appropriate), and verify everything passes before committing `[GREEN]`.
+      3. For `[REFACTOR]` (commit 236) and `[UI]` polish commits (233–235), run the full frontend suite (`npm test`), `npm run lint`, `npm run typecheck`,
+      and `npm run build` before committing.
+      4. Use Conventional Commits matching `plan.md` with `[RED]`, `[GREEN]`, `[REFACTOR]` tags where applicable and `--trailer "Co-authored-by: Gemini
+      <gemini@users.noreply.github.com>"`.
+      5. Phase 7 scope & requirements:
+         - Scaffold (189–190): Vite + React + TypeScript + Tailwind CSS + React Router + Vitest + React Testing Library + MSW (`frontend/`), plus `npm
+         test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, and `npm run build` scripts.
+         - Core plumbing (191–196): API client (`frontend/src/api/client.ts`) attaching the Bearer token and normalising the backend `{ error: { code,
+         message, details } }` envelope, `AuthContext` + `useAuth`, and `ProtectedRoute` + `AdminRoute`.
+         - Auth pages (197–200): `Register` and `Login` pages with client validation, server error display, token persistence, and redirect.
+         - Pure helpers & Events dashboard (201–216): Pure helpers (`totalPrice`, `isSoldOut`, `hasStarted`, `canCancel`), `Events` dashboard (loading
+         skeleton, list, empty state, error with retry), `EventCard` (`₹` currency symbol, category badge, seats left, disabled Book button with
+         explanatory reason when sold out or started), debounced `SearchBar` with clear filters, and `BookDialog` (quantity stepper `1..seatsAvailable`,
+         live `₹` total, submit, toast, list refresh, server error display).
+         - My Bookings & Admin UI (217–232): `MyBookings` page (status badges, conditional Cancel button only for confirmed upcoming events, confirmation
+         dialog, refresh), Admin-only `EventForm` (create/edit, duplicate event code error) and `AdminEvents` (delete with confirmation + 409 handling,
+         add-seats control), and role-aware `Navbar` with logout.
+         - Visual & accessibility polish (233–236): Responsive mobile-first layout (360px, 768px, 1280px), distinctive visual identity (avoid generic
+         boilerplate styling), accessible labels/focus states, keyboard-navigable dialogs, 404 page, toast polish, and final deduplication refactor.
+      6. Stop at **CHECKPOINT 7** with a summary of commits, test/coverage results, how to start both backend and frontend locally for browser review, and
+      a reminder for me to export the Phase 7 chat into `prompts/`.
+
+○ Thought for 5.8s (Establishing an editorial box-office aesthetic combining warm parchment canvas and deep ink charcoal. Integrating rich terracotta a...)
+● Explored 3 files (plan.md, decisions.md, api.md)
+● Ran (git log -n 5 --oneline; git status)
+… 4 more actions (3 reads, 1 command) …
+● Edited 11 files (package.json, tsconfig.json, tsconfig.app.json, +8)
+● Ran (cd frontend; npm install) failed (ctrl+o to expand)
+
+  Installing the base frontend dependencies (npm install) in frontend/. I will proceed with verification and commit 189 once installation completes.
+
+● Ran (cd frontend; npm install) failed (ctrl+o to expand)
+
+  Retrying npm install in frontend/ outside the sandbox to fetch npm packages. I will continue once it finishes.
+
+● Edited 1 file (package.json)
+● Ran (cd frontend; npm install) (ctrl+o to expand)
+
+  Fixed the globals version in frontend/package.json and re-ran npm install. Waiting for completion.
+
+● Ran (cd frontend; npm run typecheck; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if ($LASTEXITCODE -ne 0) { e...) (ctrl+o to expand)
+
+  Running typecheck, lint, and build on the frontend scaffold. Waiting for it to finish.
+
+○ Thought for 3.7s (TypeScript build artifacts (`.tsbuildinfo`) require exclusion via `.gitignore`. Staging commit for the frontend toolchain initializ...)
+● Ran 3 commands (git add ×2 · cd frontend; npm ins...) (ctrl+o to expand)
+
+  Installing Tailwind CSS, React Router, Lucide icons, Vitest, React Testing Library, and MSW in frontend/. Waiting for installation to complete.
+
+○ Thought for 11.5s (Tailwind configuration requires setting up style pathways alongside PostCSS and stylesheet imports. Vitest integration demands jsd...)
+● Edited 9 files (tailwind.config.ts, postcss.config.js, index.css, +6)
+● Ran (cd frontend; npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run typecheck; if ($LASTEXITCODE -ne 0) { exit...) (ctrl+o to expand)
+
+  Verifying Tailwind CSS, React Router, Vitest, and MSW setup (npm test, typecheck, lint, build). Waiting for completion.
+
+○ Thought for 10.5s (Red-state tests require failing assertions or missing-symbol errors from minimal stubs rather than syntax or typo failures. Adding...)
+● Ran (git add frontend; git commit -m "chore(frontend): add Tailwind, Router, Vitest, RTL and MSW" -m "Configured Tailwind CSS, React Router, Vitest w...)
+● Edited 1 file (client.test.ts)
+… 4 more actions (1 edit, 3 commands: 2 failed) …
+● Edited 2 files (api.ts, client.ts)
+● Ran (cd frontend; npx vitest run src/api/client.test.ts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if ($LAS...) (ctrl+o to expand)
+
+  API client tests passed (5/5). Waiting for lint and typecheck to finish before committing 192.
+
+○ Thought for 12.1s (Combining the auth context and custom hook in a single file risks triggering strict build warnings regarding component-only export...)
+● Ran (git add frontend; git commit -m "feat(api): API client [GREEN]" -m "Implemented apiRequest with Bearer token injection, 204 handling, and normal...)
+● Edited 2 files (AuthContext.test.tsx, AuthContext.tsx)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 1 file (AuthContext.tsx)
+● Ran (cd frontend; npx vitest run src/context/AuthContext.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint...) (ctrl+o to expand)
+
+  AuthContext tests passed (3/3). Waiting for lint and typecheck to complete.
+
+○ Thought for 7.1s (Failing tests for route protection drafted alongside minimal stubs to enforce test-driven development. Implementing the route guard...)
+● Ran (git add frontend; git commit -m "feat(auth): AuthContext and useAuth [GREEN]" -m "Implemented AuthContext with login, logout, and localStorage s...)
+● Edited 2 files (guards.test.tsx, guards.tsx)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 1 file (guards.tsx)
+● Ran (cd frontend; npx vitest run src/routes/guards.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if (...) (ctrl+o to expand)
+
+  Route guard tests passed (4/4). Waiting for lint and typecheck to finish.
+
+○ Thought for 5.5s (Writing verification suite for registration flows covering validation messages, success routing, and server failure states alongsid...)
+● Ran (git add frontend; git commit -m "feat(routes): ProtectedRoute and AdminRoute [GREEN]" -m "Implemented ProtectedRoute and AdminRoute redirecting...)
+● Edited 2 files (Register.test.tsx, Register.tsx)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 2 files (auth.ts, Register.tsx)
+● Ran (cd frontend; npx vitest run src/pages/Register.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if...) (ctrl+o to expand)
+
+  Running Register page tests, lint, and typecheck. Waiting for completion.
+
+● Ran (git add frontend; git commit -m "feat(register): registration page [GREEN]" -m "Implemented Register page with client validation, auth API integ...)
+● Edited 2 files (Login.test.tsx, Login.tsx)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 1 file (Login.tsx)
+● Ran (cd frontend; npx vitest run src/pages/Login.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if ($L...) (ctrl+o to expand)
+
+  Login page tests passed (2/2). Waiting for lint and typecheck to finish.
+
+○ Thought for 14.5s (Initial test-driven development cycle targets pure booking helper utilities. Writing failing test cases for pricing, availability,...)
+● Ran (git add frontend; git commit -m "feat(login): login page [GREEN]" -m "Implemented Login page with auth API call, token persistence, redirect, an...)
+● Edited 2 files (booking.test.ts, booking.ts)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 1 file (booking.ts)
+● Ran (cd frontend; npx vitest run src/utils/booking.test.ts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if ($...) (ctrl+o to expand)
+
+  Booking utils tests passed (5/5). Waiting for lint and typecheck to finish.
+
+○ Thought for 3.3s (Utility helpers commit finalized. Transitioning to the events dashboard implementation requires establishing the test suite first t...)
+● Ran (git add frontend; git commit -m "feat(utils): booking and event helper functions [GREEN]" -m "Implemented computeTotalPrice, formatCurrency (₹),...)
+● Edited 2 files (Events.test.tsx, Events.tsx)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 3 files (events.ts, EventCard.tsx, Events.tsx)
+● Ran (cd frontend; npx vitest run src/pages/Events.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if ($...) (ctrl+o to expand)
+
+  Events dashboard tests passed (3/3). Waiting for lint and typecheck to complete.
+
+○ Thought for 6.8s (Upcoming events dashboard implementation verified. Transitioning to event card component specifications, beginning with failing tes...)
+● Ran (git add frontend; git commit -m "feat(events): upcoming events dashboard [GREEN]" -m "Implemented Events dashboard with loading skeletons, empty...)
+● Edited 1 file (EventCard.test.tsx)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 1 file (EventCard.tsx)
+● Ran (cd frontend; npx vitest run src/components/EventCard.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lin...) (ctrl+o to expand)
+
+  EventCard test passed (1/1). Waiting for lint and typecheck to finish.
+
+○ Thought for 9.7s (Failing tests for search filtering parameters targeting name, venue, category, dates, and pricing require new hook and component st...)
+● Ran (git add frontend; git commit -m "feat(events): complete event card details [GREEN]" -m "Completed EventCard with category badge, eventCode, form...)
+● Edited 2 files (SearchBar.test.tsx, SearchBar.tsx)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 3 files (useDebounce.ts, SearchBar.tsx, Events.tsx)
+● Ran (cd frontend; npx vitest run src/components/SearchBar.test.tsx src/pages/Events.test.tsx; if ($LASTEXITCODE -ne 0) {...) failed (ctrl+o to expand)
+
+  Running SearchBar & Events tests, lint, and typecheck. Waiting for completion.
+
+● Edited 3 files (events.ts, SearchBar.tsx, Events.tsx)
+● Ran (cd frontend; npx vitest run src/components/SearchBar.test.tsx src/pages/Events.test.tsx; if ($LASTEXITCODE -ne 0) { exit $L...) (ctrl+o to expand)
+
+  Re-running SearchBar & Events tests, lint, and typecheck after moving EMPTY_FILTERS to api/events.ts. Waiting for completion.
+
+● Ran (git add frontend; git commit -m "feat(search): search and filter bar with debounce [GREEN]" -m "Implemented useDebounce hook, SearchBar with all...)
+● Edited 1 file (SearchBar.test.tsx)
+● Ran (cd frontend; npx vitest run src/components/SearchBar.test.tsx) failed (ctrl+o to expand)
+
+  Running RED test for SearchBar clear filters. Waiting for completion.
+
+● Ran (git add frontend; git commit -m "test(search): clear button resets filters [RED]" -m "Added failing test asserting Clear filters resets all sear...)
+● Edited 1 file (SearchBar.tsx)
+● Ran (cd frontend; npx vitest run src/components/SearchBar.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lin...) (ctrl+o to expand)
+
+  SearchBar clear filters test passed (3/3). Waiting for lint and typecheck to finish.
+
+○ Thought for 5.5s (Initial tests confirm the filter-clearing feature works. Transitioning to event booking restrictions, specifically disabling bookin...)
+● Ran (git add frontend; git commit -m "feat(search): clear filters [GREEN]" -m "Added Clear filters button to SearchBar resetting all filter inputs."...)
+● Edited 1 file (EventCard.test.tsx)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 1 file (EventCard.tsx)
+● Ran (cd frontend; npx vitest run src/components/EventCard.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lin...) (ctrl+o to expand)
+
+  EventCard disabled Book tests passed (3/3). Waiting for lint and typecheck to finish.
+
+○ Thought for 3.8s (Implementing the booking dialog test requires verifying quantity limits and live totals. Initial stubbing needs expansion to handle...)
+● Ran (git add frontend; git commit -m "feat(book): disable Book for sold-out and started events [GREEN]" -m "Disabled Book button with Sold out / Even...)
+● Edited 2 files (BookDialog.test.tsx, BookDialog.tsx)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 1 file (BookDialog.tsx)
+● Ran (cd frontend; npx vitest run src/components/BookDialog.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run li...) (ctrl+o to expand)
+
+  BookDialog stepper test passed (1/1). Waiting for lint and typecheck to finish.
+
+○ Thought for 3.0s (Targeting the booking submission flow next. Initial plan requires drafting failing tests for success scenarios with toast notificat...)
+● Ran (git add frontend; git commit -m "feat(book): booking dialog with quantity stepper [GREEN]" -m "Implemented BookDialog with bounded ticket quanti...)
+● Edited 2 files (BookDialog.test.tsx, Events.test.tsx)
+● Ran (cd frontend; npx vitest run src/components/BookDialog.test.tsx src/pages/Events.test.tsx) failed (ctrl+o to expand)
+
+  Running RED tests for booking submission, toast, and list refresh. Waiting for completion.
+
+○ Thought for 16.1s (Writing frontend API clients and toast context utilities. Component tests require explicit provider wrapping for toast assertions,...)
+● Ran (git add frontend; git commit -m "test(book): success refreshes list and shows toast; server error is shown [RED]" -m "Added failing tests for bo...)
+● Edited 5 files (bookings.ts, ToastContext.tsx, BookDialog.tsx, +2)
+● Ran (cd frontend; npx vitest run src/components/BookDialog.test.tsx src/pages/Events.test.tsx; if ($LASTEXITCODE -ne 0) { exit $...) (ctrl+o to expand)
+
+  Booking submission, toast, and list refresh tests passed (7/7). Waiting for lint and typecheck to finish.
+
+○ Thought for 6.4s (Testing initial booking list rendering with status badges and event details fails as expected before implementing the component str...)
+● Ran (git add frontend; git commit -m "feat(book): submit booking, toast, refresh [GREEN]" -m "Implemented bookings API helpers, ToastContext, BookDia...)
+● Edited 2 files (MyBookings.test.tsx, MyBookings.tsx)
+● Ran (cd frontend; npx vitest run src/pages/MyBookings.test.tsx) failed (ctrl+o to expand)
+
+  Running RED tests for MyBookings list. Waiting for completion.
+
+● Ran (git add frontend; git commit -m "test(bookings): list shows status badges and event details [RED]" -m "Added failing MyBookings tests and stub f...)
+● Edited 1 file (MyBookings.tsx)
+● Ran (cd frontend; npx vitest run src/pages/MyBookings.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; i...) (ctrl+o to expand)
+
+  MyBookings list tests passed (2/2). Waiting for lint and typecheck to finish.
+
+● Ran (git add frontend; git commit -m "feat(bookings): My Bookings page [GREEN]" -m "Implemented MyBookings page displaying status badges, event summa...)
+● Edited 1 file (MyBookings.test.tsx)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 1 file (MyBookings.tsx)
+● Ran (cd frontend; npx vitest run src/pages/MyBookings.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; i...) (ctrl+o to expand)
+
+  Conditional Cancel button tests passed (3/3). Waiting for lint and typecheck to finish.
+
+○ Thought for 3.7s (Conditional cancel button commit establishes the base feature state. Proceeding to implement the confirmation dialog and post-cance...)
+● Ran (git add frontend; git commit -m "feat(bookings): conditional cancel button [GREEN]" -m "Rendered Cancel booking button only for confirmed bookin...)
+● Edited 1 file (MyBookings.test.tsx)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 2 files (ConfirmDialog.tsx, MyBookings.tsx)
+● Ran (cd frontend; npx vitest run src/pages/MyBookings.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; i...) (ctrl+o to expand)
+
+  MyBookings cancel flow tests passed (4/4). Waiting for lint and typecheck to finish.
+
+○ Thought for 3.9s (Testing framework initially fails on validation and duplicate code handling for the admin event creation flow. Implementing the for...)
+● Ran (git add frontend; git commit -m "feat(bookings): cancel flow with confirmation [GREEN]" -m "Implemented ConfirmDialog and booking cancellation f...)
+● Edited 2 files (EventForm.test.tsx, EventForm.tsx)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 2 files (events.ts, EventForm.tsx)
+● Ran (cd frontend; npx vitest run src/pages/admin/EventForm.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run li...) (ctrl+o to expand)
+
+  Admin EventForm create tests passed (2/2). Waiting for lint and typecheck to finish.
+
+● Ran (git add frontend; git commit -m "feat(admin): add event form [GREEN]" -m "Implemented EventForm for creating events with validation, duplicate c...)
+● Edited 1 file (EventForm.test.tsx)
+● Ran (cd frontend; npx vitest run src/pages/admin/EventForm.test.tsx) failed (ctrl+o to expand)
+
+  Running RED test for Admin EventForm edit mode. Waiting for completion.
+
+● Ran (git add frontend; git commit -m "test(admin): edit prefilled form updates event [RED]" -m "Added failing test for prefilled EventForm edit mode...)
+● Edited 1 file (EventForm.tsx)
+● Ran (cd frontend; npx vitest run src/pages/admin/EventForm.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run li...) (ctrl+o to expand)
+
+  Running Admin EventForm edit tests, lint, and typecheck. Waiting for completion.
+
+○ Thought for 3.8s (Targeting admin event deletion flows and seat management controls next. Initial plan requires enforcing deletion confirmation dialo...)
+● Ran (git add frontend; git commit -m "feat(admin): edit event [GREEN]" -m "Supported prefilled EventForm edit mode submitting PUT /events/:id." --tra...)
+● Edited 2 files (AdminEvents.test.tsx, AdminEvents.tsx)
+● Ran (cd frontend; npx vitest run src/pages/admin/AdminEvents.test.tsx) failed (ctrl+o to expand)
+
+  Running RED tests for AdminEvents delete and 409 conflict handling. Waiting for completion.
+
+● Ran (git add frontend; git commit -m "test(admin): delete asks for confirmation and handles 409 [RED]" -m "Added failing AdminEvents tests and stub f...)
+● Edited 1 file (AdminEvents.tsx)
+● Ran (cd frontend; npx vitest run src/pages/admin/AdminEvents.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run...) (ctrl+o to expand)
+
+  AdminEvents delete tests passed (2/2). Waiting for lint and typecheck to finish.
+
+● Ran (git add frontend; git commit -m "feat(admin): delete event [GREEN]" -m "Implemented AdminEvents delete flow with ConfirmDialog, list refresh, an...)
+● Edited 1 file (AdminEvents.test.tsx)
+● Ran (cd frontend; npx vitest run src/pages/admin/AdminEvents.test.tsx) failed (ctrl+o to expand)
+
+  Running RED test for AdminEvents add seats control. Waiting for completion.
+
+● Ran (git add frontend; git commit -m "test(admin): add seats control increments and validates [RED]" -m "Added failing test for add-seats validation...)
+● Edited 1 file (AdminEvents.tsx)
+● Ran (cd frontend; npx vitest run src/pages/admin/AdminEvents.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run...) (ctrl+o to expand)
+
+  AdminEvents add-seats tests passed (3/3). Waiting for lint and typecheck to finish.
+
+○ Thought for 3.7s (Seats control feature finalized. Shifting focus to role-based navigation logic by drafting failing tests for administrator-only nav...)
+● Ran (git add frontend; git commit -m "feat(admin): add seats control [GREEN]" -m "Added inline add-seats validation and API integration in AdminEvent...)
+● Edited 2 files (Navbar.test.tsx, Navbar.tsx)
+● Ran 2 commands (cd frontend; npx vit...: failed · git add)
+● Edited 2 files (Navbar.tsx, App.tsx)
+● Ran (cd frontend; npx vitest run src/components/Navbar.test.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint;...) (ctrl+o to expand)
+
+  Navbar tests passed (3/3). Waiting for lint and typecheck to finish.
+
+○ Thought for 6.5s (Enhancing `index.css` with a warm paper grain background and custom focus states establishes the core visual hierarchy. Initial foc...)
+● Ran (git add frontend; git commit -m "feat(nav): role-aware navigation and logout [GREEN]" -m "Implemented role-aware Navbar with logout and wired pr...)
+● Edited 2 files (index.css, EventCard.tsx)
+● Ran (cd frontend; npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if ($LASTEXITCODE -ne 0) { exit $LAST...) (ctrl+o to expand)
+
+  Running full frontend test suite, lint, typecheck, and build for commit 233. Waiting for completion.
+
+○ Thought for 5.1s (Current test suite and type checks pass cleanly. Focus shifts toward accessibility enhancements, targeting keyboard navigation in d...)
+● Ran (git add frontend; git commit -m "style(ui): responsive layout, colour system, badges, skeletons, empty states" -m "Added warm editorial canvas g...)
+● Edited 3 files (BookDialog.tsx, ConfirmDialog.tsx, Register.tsx)
+● Ran (cd frontend; npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if ($LASTEXITCODE -ne 0) { exit $LAST...) (ctrl+o to expand)
+
+  Running full frontend test suite, lint, typecheck, and build for commit 234 (accessibility). Waiting for completion.
+
+● Ran (git add frontend; git commit -m "style(a11y): labels, focus states, keyboard-friendly dialogs" -m "Added Escape-to-close keyboard handling to Bo...)
+● Edited 3 files (NotFound.tsx, App.tsx, ToastContext.tsx)
+● Ran (cd frontend; npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if ($LASTEXITCODE -ne 0) { exit $LAST...) (ctrl+o to expand)
+
+  Running full frontend test suite, lint, typecheck, and build for commit 235 (404 page & toast polish). Waiting for completion.
+
+○ Thought for 4.5s (Error message extraction logic repeats across multiple form components. Initial assumption was localized duplication, but the patte...)
+● Ran (git add frontend; git commit -m "feat(ui): 404 page and toast polish" -m "Added NotFound 404 fallback page, wired wildcard route in App.tsx, and...)
+● Edited 9 files (client.ts, ErrorAlert.tsx, Login.tsx, +6)
+● Ran (cd frontend; npm run test:coverage; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if ($LASTEXITCODE -ne 0)...) (ctrl+o to expand)
+
+  Running full frontend test suite with coverage, lint, typecheck, and build for commit 236. Waiting for completion.
+
+○ Thought for 4.7s (Test suite passes with high coverage alongside successful linting, typechecking, and production build execution. Final commit stage...)
+● Ran 2 commands (+1 · git log -n 50 --oneline) (ctrl+o to expand)
+
+  CHECKPOINT 7: Phase 7 (Frontend) Complete
+
+  All 48 commits (189–236, from b16e2f6 to 0e4c0e8) have been implemented and committed in strict CHORE → RED → GREEN → UI → REFACTOR order.
+
+  What Was Built
+
+  • Scaffold & Tooling (189–190): Vite + React + TypeScript + Tailwind CSS + React Router + Vitest + React Testing Library + MSW in
+  TDD-Kata/frontend/package.json, TDD-Kata/frontend/tailwind.config.ts, and TDD-Kata/frontend/vitest.config.ts.
+  • API Client, Auth & Guards (191–196): TDD-Kata/frontend/src/api/client.ts (Bearer token injection, 204 handling, { error: { code, message, details } }
+  normalisation, getErrorMessage), TDD-Kata/frontend/src/context/AuthContext.tsx, and TDD-Kata/frontend/src/routes/guards.tsx (ProtectedRoute,
+  AdminRoute).
+  • Auth Pages (197–200): TDD-Kata/frontend/src/pages/Register.tsx and TDD-Kata/frontend/src/pages/Login.tsx with client validation, server error alerts,
+  token persistence, and redirects.
+  • Events, Search & Booking (201–216): TDD-Kata/frontend/src/utils/booking.ts pure helpers (computeTotalPrice, formatCurrency with ₹, isSoldOut,
+  hasEventStarted, canCancelBooking), TDD-Kata/frontend/src/pages/Events.tsx, TDD-Kata/frontend/src/components/EventCard.tsx, debounced
+  TDD-Kata/frontend/src/components/SearchBar.tsx with Clear filters, TDD-Kata/frontend/src/components/BookDialog.tsx, and
+  TDD-Kata/frontend/src/context/ToastContext.tsx.
+  • My Bookings, Admin UI & Navigation (217–232): TDD-Kata/frontend/src/pages/MyBookings.tsx, TDD-Kata/frontend/src/components/ConfirmDialog.tsx,
+  TDD-Kata/frontend/src/pages/admin/EventForm.tsx, TDD-Kata/frontend/src/pages/admin/AdminEvents.tsx, TDD-Kata/frontend/src/components/Navbar.tsx, and
+  TDD-Kata/frontend/src/App.tsx.
+  • UI, Accessibility, 404 & Refactor (233–236): Editorial box-office theme (Fraunces / Plus Jakarta Sans / JetBrains Mono), Sold Out / Closed ribbons,
+  Escape-to-close dialogs, aria-invalid inputs, TDD-Kata/frontend/src/pages/NotFound.tsx, and shared TDD-Kata/frontend/src/components/ErrorAlert.tsx.
+
+  Verification Results (after final edit)
+
+  • npm run test:coverage: 14 test files passed, 48 tests passed (92.55% statements/lines, 88.65% branches, 84.76% functions)
+  • npm run lint: passed (eslint src --max-warnings=0, 0 warnings)
+  • npm run typecheck: passed (tsc -b --noEmit)
+  • npm run build: passed (vite build → dist/)
+
+  Start Locally for Browser Review
+
+  1. Backend (terminal 1):
+    cd backend
+    npm run dev
+  (Runs on http://localhost:3000; ensure backend/.env is configured and npx prisma db seed has been run if you want sample data.)
+  2. Frontend (terminal 2):
+    cd frontend
+    npm run dev
+  (Opens on http://localhost:5173; optionally copy TDD-Kata/frontend/.env.example to frontend/.env.)
+
+  Next Step
+
+  Please review the app in the browser, and export this Phase 7 chat session into prompts/ (committed as docs(prompts): add session export for phase 7)
+  before we proceed to Phase 8.

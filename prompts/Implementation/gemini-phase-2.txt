@@ -1,0 +1,254 @@
+ Read AGENTS.md, plan.md, and docs/decisions.md fully. Phase 0 (Foundation) and Phase 1 (Authentication, commits 12–52 + docs/api.md) are
+      already complete and committed, and we are starting Phase 2: Events CRUD and seats (commits 53–94).
+
+      Remember we are working in Manual Commit Mode:
+      - Never run git add, git commit, git init, git push, git reset, or git rebase.
+      - Work strictly one micro-step at a time (one RED, one GREEN, or one REFACTOR), run the relevant tests/checks and show real output,
+      provide the exact git add + git commit commands with the `Co-authored-by: Gemini <gemini@users.noreply.github.com>` trailer (preceded by
+      two blank lines), and stop until I reply `committed`.
+      - Follow all locked-in decisions in AGENTS.md and docs/decisions.md (file-based SQLite `file:./dev.db` with Prisma v6, Decimal money in
+      major units, plain JSON array for GET /api/events, PUT /api/events/:id cannot modify seatsAvailable directly, Clock injection).
+
+      Start directly with Phase 2, Commit 53 (RED): `test(event): schema rejects negative price and non-integer seats`, then stop and wait for
+      my `committed` confirmation.
+
+○ Thought for 17.5s (Target schema file is missing entirely, preventing test compilation. Initial thought to scaffold a minimal validator stub requires...)
+● Explored 6 files (decisions.md, plan.md, AGENTS.md, +3)
+● Ran 3 commands (Get-ChildItem C:\Use...: failed · cd C:\Users\dell\Des... ×2)
+● Explored 1 file (event.schemas.ts)
+● Edited 2 files (event.schemas.ts, event.schemas.test.ts)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npx vitest run tests/unit/event.schemas.test.ts) failed (ctrl+o to expand)
+
+  Phase 2, Commit 53 (RED): test(event): schema rejects negative price and non-integer seats
+
+  1. Changes & Files Touched
+
+  • Created TDD-Kata/backend/src/schemas/event.schemas.ts with a minimal createEventSchema = z.object({}) stub so the test file compiles and fails on
+  assertions rather than import errors.
+  • Created TDD-Kata/backend/tests/unit/event.schemas.test.ts with unit tests verifying createEventSchema accepts a valid payload and rejects negative
+  ticketPrice (-10, -0.01) as well as non-integer (10.5) or negative (-1) seatsAvailable.
+
+  2. Test Command & Output
+
+  Command:
+
+    cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npx vitest run tests/unit/event.schemas.test.ts
+
+  Output:
+
+     RUN  v2.1.9 C:/Users/dell/Desktop/Incubyte/TDD-Kata/backend
+
+     ❯ tests/unit/event.schemas.test.ts (3 tests | 2 failed) 2805ms
+       × Event schemas > createEventSchema > rejects negative ticketPrice 10ms
+         → expected true to be false // Object.is equality
+       × Event schemas > createEventSchema > rejects non-integer or negative seatsAvailable 2ms
+         → expected true to be false // Object.is equality
+
+    ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+     FAIL  tests/unit/event.schemas.test.ts > Event schemas > createEventSchema > rejects negative ticketPrice
+    AssertionError: expected true to be false // Object.is equality
+
+    - Expected
+    + Received
+
+    - false
+    + true
+
+     ❯ tests/unit/event.schemas.test.ts:27:9
+         25|           ticketPrice: -10,
+         26|         }).success,
+         27|       ).toBe(false);
+           |         ^
+         28|
+         29|       expect(
+
+    ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+     FAIL  tests/unit/event.schemas.test.ts > Event schemas > createEventSchema > rejects non-integer or negative seatsAvailable
+    AssertionError: expected true to be false // Object.is equality
+
+    - Expected
+    + Received
+
+    - false
+    + true
+
+     ❯ tests/unit/event.schemas.test.ts:43:9
+         41|           seatsAvailable: 10.5,
+         42|         }).success,
+         43|       ).toBe(false);
+           |         ^
+         44|
+         45|       expect(
+
+    ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+     Test Files  1 failed (1)
+          Tests  2 failed | 1 passed (3)
+       Start at  21:30:53
+       Duration  3.22s (transform 49ms, setup 58ms, collect 70ms, tests 2.81s, environment 0ms, prepare 88ms)
+
+  3. Git Commands to Run
+
+    git add backend/src/schemas/event.schemas.ts backend/tests/unit/event.schemas.test.ts && git commit \
+      -m "test(event): schema rejects negative price and non-integer seats [RED]" \
+      -m "AI drafted the schema validation test cases and minimal stub; I reviewed the boundary values." \
+      -m "" \
+      -m "Co-authored-by: Gemini <gemini@users.noreply.github.com>"
+
+  Reply committed (or tell me what to change) to continue.
+
+────────────────────────────────────────────────────────────
+> i give u permission to perfectly implement all the things upto stage 61, also i give u permission to commit it in the similar fashion as the plan file
+
+○ Thought for 37.0s (Writing failing unit tests targeting case-insensitive duplicate event code rejections. Verifying that matching codes with mixed ca...)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git log -n 5 --format=fuller)
+● Explored 3 files (errors.ts, auth.service.ts, fake-user-repo.ts)
+… 35 more actions (3 reads, 13 edits, 18 commands, 1 task: 6 failed) …
+● Edited 3 files (event.repository.ts, event.service.ts, fake-event-repo.ts)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npm test; npm run lint; npm run typecheck) (ctrl+o to expand)
+
+  Running the full backend test suite (npm test), npm run lint, and npm run typecheck to verify the Commit 61 refactor before committing.
+
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git add backend/src/repositories/event.repository.ts backend/src/services/event...) (ctrl+o to expand)
+
+  Completed Phase 2 commits 53 through 61 in strict RED → GREEN → REFACTOR order:
+
+  Commits Created
+
+  • 3309973 — test(event): schema rejects negative price and non-integer seats [RED]
+  • b58c0cf — feat(event): Zod create-event schema (price, seats) [GREEN]
+  • f182a17 — test(event): schema rejects unknown category and invalid date [RED]
+  • 8cd5211 — feat(event): validate category and startsAt [GREEN]
+  • 6a26f29 — test(event): create stores event with all fields [RED]
+  • 5a6f182 — feat(event): EventService.create [GREEN]
+  • f1083a7 — test(event): create rejects duplicate eventCode ignoring case (R1) [RED]
+  • 7530d83 — feat(event): enforce unique event code on create [GREEN]
+  • dd66b79 — refactor(event): extract EventRepository interface [REFACTOR]
+
+  Key Files Added / Updated
+
+  • TDD-Kata/backend/src/schemas/event.schemas.ts & TDD-Kata/backend/tests/unit/event.schemas.test.ts
+  • TDD-Kata/backend/src/domain/event.ts
+  • TDD-Kata/backend/src/repositories/event.repository.ts
+  • TDD-Kata/backend/src/services/event.service.ts & TDD-Kata/backend/tests/unit/event.service.test.ts
+  • TDD-Kata/backend/tests/helpers/fake-event-repo.ts & TDD-Kata/backend/tests/helpers/factories.ts
+
+  Verification (after Commit 61)
+
+  • npm test: 14 test files passed, 39 tests passed
+  • npm run lint: passed
+  • npm run typecheck: passed
+
+  Ready for Commit 62 (RED): test(event-api): admin POST /api/events returns 201 whenever you'd like to continue.
+
+────────────────────────────────────────────────────────────
+> now do it till 75
+
+○ Thought for 1m 4s (Unique event code validation during updates requires excluding the current record to prevent false-positive conflicts. Implementin...)
+● Explored 10 files (app.ts, auth.routes.ts, auth.controller.ts, +7)
+● Edited 2 files (auth.ts, events.create.test.ts)
+… 66 more actions (1 read, 35 edits, 26 commands, 4 tasks: 8 failed) …
+● Edited 1 file (event.service.ts)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npm test; npm run lint; npm run typecheck) (ctrl+o to expand)
+
+  Running the full backend test suite (npm test), npm run lint, and npm run typecheck to verify Commit 75 before committing.
+
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git add backend/src/services/event.service.ts; git commit -m "feat(event): uniq...) (ctrl+o to expand)
+
+  Completed Phase 2 commits 62 through 75 in strict RED → GREEN order:
+
+  Commits Created
+
+  • 9a78f97 — test(event-api): admin POST /api/events returns 201 [RED]
+  • 88fff3b — feat(event-api): Prisma event repository, controller, route [GREEN]
+  • e196eb6 — test(event-api): USER gets 403 and anonymous gets 401 [RED]
+  • b2c7c1d — feat(event-api): protect create with authenticate and requireRole [GREEN]
+  • 7fbac6a — test(event-api): duplicate eventCode returns 409 [RED]
+  • 8cb7550 — feat(event-api): unique index on eventCode and 409 mapping [GREEN]
+  • 0a88901 — test(event): list returns only future events sorted by date (R9) [RED]
+  • 9720c28 — feat(event): EventService.listUpcoming using Clock [GREEN]
+  • 0808d26 — test(event-api): GET /api/events requires auth and returns upcoming events array [RED]
+  • 0cf4a51 — feat(event-api): list route (plain JSON array, optional limit/offset) [GREEN]
+  • 620ac56 — test(event): update changes only provided fields [RED]
+  • 3126af0 — feat(event): EventService.update [GREEN]
+  • 9a45769 — test(event): update rejects code owned by another event, allows own code (R1) [RED]
+  • 976d42d — feat(event): unique code check excludes the event itself [GREEN]
+
+  Key Files Added / Updated
+
+  • TDD-Kata/backend/src/repositories/prisma-event.repository.ts
+  • TDD-Kata/backend/src/controllers/event.controller.ts
+  • TDD-Kata/backend/src/routes/event.routes.ts & TDD-Kata/backend/src/app.ts
+  • TDD-Kata/backend/src/repositories/event.repository.ts & TDD-Kata/backend/src/services/event.service.ts
+  • TDD-Kata/backend/tests/helpers/auth.ts, TDD-Kata/backend/tests/integration/events.create.test.ts,
+  TDD-Kata/backend/tests/integration/events.list.test.ts, and TDD-Kata/backend/tests/unit/event.service.test.ts
+
+  Verification (after Commit 75)
+
+  • npm test: 16 test files passed, 47 tests passed
+  • npm run lint: passed
+  • npm run typecheck: passed
+
+  Ready for Commit 76 (RED): test(event): update unknown id raises NotFound whenever you'd like to continue.
+
+────────────────────────────────────────────────────────────
+> now do similarly till 96
+
+────────────────────────────────────────────────────────────
+> now do similarly till 94
+
+○ Thought for 17.4s (Target tests demand validation rules rejecting zero, negative, and decimal inputs for seat allocations. Initial assumption points...)
+● Edited 1 file (event.service.test.ts)
+● Ran 2 commands (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npx vitest run tests/unit/event.service.test.ts: failed · cd C:\Users\dell\Deskto...)
+… 74 more actions (1 read, 39 edits, 30 commands, 4 tasks: 7 failed) …
+● Edited 1 file (event.service.ts)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata\backend; npm test; npm run lint; npm run typecheck) (ctrl+o to expand)
+
+  Running the full backend test suite (npm test), npm run lint, and npm run typecheck to verify the Commit 92 refactor before committing and updating
+  docs/api.md (Commit 93).
+
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git add backend/src/services/event.service.ts; git commit -m "refactor(event): split schemas and ser...)
+● Explored 1 file (api.md)
+● Edited 1 file (api.md)
+● Ran (cd C:\Users\dell\Desktop\Incubyte\TDD-Kata; git add docs/api.md; git commit -m "docs(api): document event endpoints and err...) (ctrl+o to expand)
+
+  Completed Phase 2 commits 76 through 93 in strict RED → GREEN → REFACTOR → DOCS order:
+
+  Commits Created (76–93)
+
+  • ae9c670 — test(event): update unknown id raises NotFound [RED]
+  • a9dabc1 — feat(event): throw NotFound on missing event [GREEN]
+  • a2d577c — test(event-api): PUT /api/events/:id admin only, 200, 404, 409 [RED]
+  • 26e72da — feat(event-api): update route [GREEN]
+  • be9676c — test(event): update cannot set seatsAvailable directly [RED]
+  • 70617ac — feat(event): ignore seats in update payload [GREEN]
+  • fdcec7c — test(event): delete removes event; unknown id is NotFound [RED]
+  • 267d571 — feat(event): EventService.delete [GREEN]
+  • 54714a6 — test(event-api): DELETE /api/events/:id returns 204 for admin [RED]
+  • d2f35ab — feat(event-api): delete route [GREEN]
+  • 3aac4c5 — test(event): addSeats increases seatsAvailable (R8) [RED]
+  • b029ac8 — feat(event): EventService.addSeats [GREEN]
+  • 0963e09 — test(event): addSeats rejects 0, negative and decimal [RED]
+  • 6719226 — feat(event): validate seats to add [GREEN]
+  • 2e44097 — test(event-api): POST /api/events/:id/add-seats admin only [RED]
+  • 47dd6a3 — feat(event-api): add-seats route [GREEN]
+  • 0fdb1ad — refactor(event): split schemas and service helpers [REFACTOR]
+  • e1f4ee8 — docs(api): document event endpoints and error codes
+
+  Key Files Added / Updated
+
+  • TDD-Kata/backend/src/schemas/event.schemas.ts & TDD-Kata/backend/tests/unit/event.schemas.test.ts
+  • TDD-Kata/backend/src/repositories/event.repository.ts & TDD-Kata/backend/src/repositories/prisma-event.repository.ts
+  • TDD-Kata/backend/src/services/event.service.ts & TDD-Kata/backend/tests/unit/event.service.test.ts
+  • TDD-Kata/backend/src/controllers/event.controller.ts & TDD-Kata/backend/src/routes/event.routes.ts
+  • TDD-Kata/backend/tests/integration/events.update.test.ts, TDD-Kata/backend/tests/integration/events.delete.test.ts,
+  TDD-Kata/backend/tests/integration/events.add-seats.test.ts
+  • TDD-Kata/docs/api.md
+
+  Verification (after Commit 92)
+
+  • npm test: 19 test files passed, 61 tests passed
+  • npm run lint: passed
+  • npm run typecheck: passed

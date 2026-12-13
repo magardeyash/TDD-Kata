@@ -1,0 +1,144 @@
+We are now starting **Phase 8: Integration, docs, delivery (commits 237–246)** from plan.md.
+
+      You have my permission to implement and commit the Phase 8 commits sequentially following plan.md (skipping `prompts/` export commits 246, which I
+      will export and commit myself per AGENTS.md section 11, and skipping optional deployment 244–245 unless I ask for it).
+
+      Follow these rules strictly for every commit:
+      1. Run all relevant checks before committing:
+         - Root scripts (commit 237): verify both backend and frontend start cleanly together.
+         - E2E smoke test (commits 238–239, optional/Playwright): if implemented, run the E2E test first to confirm RED failure before wiring/fixing for
+         GREEN.
+         - Docs & reports (commits 240–243): verify all linked screenshots (`docs/screenshots/*`), frontend test/coverage report
+         (`docs/test-report/frontend/*`), and `README.md` links exist and match real tool output.
+         - Final audit: run full backend (`cd backend && npm test && npm run test:coverage && npm run lint && npm run typecheck`) and full frontend (`cd
+         frontend && npm test && npm run test:coverage && npm run lint && npm run typecheck && npm run build`) suites and verify zero `.only`, `.skip`,
+         stray `console.log`, or secrets.
+      2. Use Conventional Commits matching `plan.md` with `--trailer "Co-authored-by: Gemini <gemini@users.noreply.github.com>"`.
+      3. Phase 8 scope & requirements:
+         - Root runner (237): root `package.json` (or scripts) to run backend and frontend together.
+         - E2E smoke flow (238–239): Playwright smoke test covering register, search, book, and cancel end-to-end against the real backend + SQLite DB.
+         - Screenshots (240): capture and verify screenshots in `docs/screenshots/` (login, dashboard, search, book dialog, my bookings, admin forms,
+         mobile view).
+         - Frontend test report (241): save frontend test and coverage output into `docs/test-report/frontend/`.
+         - README (242–243): complete `README.md` with project overview, architecture summary, step-by-step local setup (backend + frontend + seed demo
+         credentials), API summary link, backend & frontend test reports, screenshots, design decisions/limitations, and the mandatory **My AI Usage**
+         section.
+      4. Stop at the **Final Audit** summary with:
+         - List of Phase 8 commits,
+         - Real backend & frontend test/coverage results,
+         - Confirmation of all audit checklist items from AGENTS.md / plan.md,
+         - A reminder for me to export the Phase 8 chat into `prompts/` (`commit 246`).
+
+○ Thought for 8.1s (Port configuration aligns at 3000 across the environment file, client settings, and server entry point. Reverting the server fallba...)
+● Ran (git status; git log -n 10 --oneline)
+● Explored 1 file (plan.md)
+… 10 more actions (7 reads, 3 commands: 2 failed) …
+● Explored 4 files (seed.ts, decisions.md, api.md, +1)
+● Ran 3 commands (Select-String -Path backend/.env -Pattern "PORT|CORS" · cd backend; npm test · cd frontend; npm test) (ctrl+o to expand)
+
+  Running the baseline backend and frontend test suites before starting Phase 8.
+
+○ Thought for 18.4s (Launching the development server via PowerShell background jobs allows concurrent health checks on both ports. Initial attempts ri...)
+● Checked 1 task (task-25)
+● Explored 1 file (vitest.config.ts)
+… 4 more actions (1 read, 1 command, 2 tasks) …
+● Edited 3 files (dev.mjs, package.json, .env.example)
+● Ran ($proc = Start-Process -FilePath "npm.cmd" -ArgumentList "run","dev" -PassThru -NoNewWindow -RedirectStandardOutput "...) failed (ctrl+o to expand)
+
+  Verifying the root npm run dev script starts both backend and frontend servers cleanly while the baseline backend test suite completes.
+
+○ Thought for 4.8s (Server startup failure stems from network restrictions within the default sandbox environment. Port binding requires bypassing the...)
+● Checked 1 task, killed 1 task (task-45 ×2)
+● Ran ($proc = Start-Process -FilePath "npm.cmd" -ArgumentList "run","dev" -PassThru -NoNewWindow -RedirectStandardOutput "...) failed (ctrl+o to expand)
+
+  Verifying that npm run dev starts both backend (:3000) and frontend (:5173) cleanly outside the sandbox.
+
+○ Thought for 6.3s (Backend startup succeeded on port 3000, but frontend output hangs after the Vite initialization step. Initial suspicion points to a...)
+● Ran ($proc = Start-Process -FilePath "npm.cmd" -ArgumentList "run","dev" -PassThru -NoNewWindow -RedirectStandardOutput "...) failed (ctrl+o to expand)
+
+  Checking npm run dev startup for both backend and frontend on 127.0.0.1:3000 and 127.0.0.1:5173.
+
+○ Thought for 11.7s (Configuration and test suite files for end-to-end verification require structuring. Commits demand strict adherence to a failing-t...)
+● Ran ($proc = Start-Process -FilePath "npm.cmd" -ArgumentList "run","dev","--prefix","frontend" -PassThru -NoNewWindow -RedirectStandardOutput "vite-o...)
+● Edited 1 file (dev.mjs)
+… 21 more actions (11 reads, 3 edits, 4 commands, 3 tasks: 1 failed) …
+● Checked 1 task (task-72)
+● Explored 1 file (Register.tsx) (ctrl+o to expand)
+
+  Playwright Chromium download reached 100%; waiting for extraction to finish before running the E2E smoke test.
+
+● Ran (npx playwright test) (ctrl+o to expand)
+
+  Playwright E2E smoke test passed in 4.7s; waiting for the test runner to finish shutting down the webServer.
+
+○ Thought for 8.5s (Commit integration succeeded, shifting focus to documentation assets. Required visual assets include login, dashboard, search, and...)
+● Ran (git add package.json package-lock.json playwright.config.ts e2e/booking.spec.ts; git commit -m "test(e2e): register, search, book and cancel smo...)
+● Edited 1 file (capture-screenshots.mjs)
+… 5 more actions (2 edits, 3 commands: 3 failed) …
+● Edited 1 file (capture-screenshots.mjs)
+● Ran 4 commands (+3 · cd frontend; npm run test:coverage) (ctrl+o to expand)
+
+  Screenshots captured and committed (docs: add screenshots). Now running npm run test:coverage in frontend/ to generate the frontend test and coverage
+  report.
+
+○ Thought for 18.8s (Commit integration succeeded. Initiating final audit across the backend suite to verify test coverage, linting compliance, and typ...)
+● Ran (New-Item -ItemType Directory -Force -Path docs/test-report/frontend | Out-Null; Copy-Item frontend/coverage/coverage-summary.json docs/test-repo...)
+● Edited 1 file (README.md)
+… 3 more actions (1 edit, 2 commands) …
+● Edited 1 file (README.md)
+● Ran 4 commands (+1 · cd backend; npm test... · cd frontend; npm tes... · Select-String -Path ...) (ctrl+o to expand)
+
+  Running the final backend and frontend audit suites (test, test:coverage, lint, typecheck, and build). Codebase scan confirmed zero .only or .skip
+  calls and no stray console.log statements.
+
+● Checked 1 task (task-146) (ctrl+o to expand)
+
+  Frontend audit suite (test, test:coverage, lint, typecheck, build) passed. Waiting for the backend audit suite (test, test:coverage, lint, typecheck)
+  to finish.
+
+● Ran (git log -n 6 --oneline; Write-Output "--- STATUS ---"; git status --short) (ctrl+o to expand)
+
+  Phase 8 (Integration, Docs, Delivery) is complete and verified.
+
+  Phase 8 Commits
+
+   Commit  │ Message                                       │ Notes
+  ─────────┼───────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────
+   c6f91f7 │ chore: add root scripts to run backend and    │ Added TDD-Kata/package.json & TDD-Kata/scripts/dev.mjs; aligned default backend port to
+           │ frontend                                      │ 3000 in TDD-Kata/.env.example & TDD-Kata/backend/src/server.ts
+   3f5af7a │ test(e2e): register, search, book and cancel  │ Added TDD-Kata/playwright.config.ts & TDD-Kata/e2e/booking.spec.ts; passed immediately
+           │ smoke flow                                    │ against live backend + SQLite DB
+   801ecbb │ docs: add screenshots                         │ Captured 8 desktop & mobile screenshots in docs/screenshots/
+   e3bb517 │ docs(test): add frontend test report and      │ Saved TDD-Kata/docs/test-report/frontend/README.md &
+           │ coverage                                      │ TDD-Kata/docs/test-report/frontend/coverage-summary.json
+   5c66162 │ docs(readme): overview, setup steps, API      │ Completed sections 1–7 & 9 of TDD-Kata/README.md
+           │ summary, test report, limitations             │
+   22689a6 │ docs(readme): write My AI Usage section       │ Completed section 8 of TDD-Kata/README.md
+  ──────
+  Final Audit Results
+
+  • Backend (cd backend):
+      • npm test: 29 test files, 108 tests passed
+      • npm run test:coverage: 94.24% Stmts / Lines, 93.15% Branches, 96.11% Functions (100% lines & branches on src/domain and src/services)
+      • npm run lint: passed (0 errors)
+      • npm run typecheck: passed (0 errors)
+  • Frontend (cd frontend):
+      • npm test: 14 test files, 48 tests passed
+      • npm run test:coverage: 92.55% Stmts / Lines, 88.71% Branches, 84.76% Functions
+      • npm run lint: passed (--max-warnings=0)
+      • npm run typecheck: passed (0 errors)
+      • npm run build: passed (dist/ built cleanly)
+  • E2E (npm run test:e2e):
+      • 1 passed (e2e/booking.spec.ts: register → login → search → book → my bookings → cancel)
+  • Root dev runner (npm run dev):
+      • Verified http://localhost:3000/health (200 {"status":"ok"}) and http://localhost:5173/ (200) start cleanly together.
+
+
+  Audit Checklist Confirmation
+
+  [✓] No .only or .skip in backend/src, backend/tests, frontend/src, or e2e.
+  [✓] No stray console.log (only the intentional server startup log in TDD-Kata/backend/src/server.ts:9).
+  [✓] No secrets committed (.env is git-ignored; .env.example contains placeholders only).
+  [✓] All README links & screenshots verified: all 8 PNGs in docs/screenshots/, TDD-Kata/docs/api.md, TDD-Kata/docs/decisions.md,
+  TDD-Kata/docs/test-report/backend/README.md, and TDD-Kata/docs/test-report/frontend/README.md exist and match observed outputs.
+  [✓] AI co-author trailer included on every AI-assisted commit.

@@ -1,0 +1,131 @@
+ Read AGENTS.md, plan.md, and docs/decisions.md fully. Phases 0–5 (Foundation, Authentication, Events CRUD & seats, Search, Booking, My Bookings &
+      Cancellation, commits 1–176 + docs/api.md) are already complete and committed.
+
+      We are now starting **Phase 6: Backend hardening (commits 177–188)** from plan.md.
+
+      You have my permission to implement and commit commits **177 through 187** sequentially in strict RED → GREEN → CHORE → REFACTOR → DOCS order
+      following plan.md (skip commit 188 for `prompts/`, which I will export and commit myself per AGENTS.md section 11).
+
+      Follow these rules strictly for every commit:
+      1. Never skip a RED failure check: run the targeted Vitest file (`npx vitest run ...`) and confirm it fails for the right reason (assertion failure
+      or minimal stub error, never a syntax/import typo) before committing `[RED]`. (If an earlier implementation already covers a RED test, keep it as a
+      `test(...): ...` regression commit noting "Passed immediately" in the commit body.)
+      2. Write the minimum production code for `[GREEN]`, run the relevant tests + `npm run lint` + `npm run typecheck`, and verify everything passes
+      before committing `[GREEN]`.
+      3. For `[REFACTOR]` (commit 186) and `[CHORE]` security/config changes, run the full backend suite (`npm test` / `npm run test:coverage`), `npm run
+      lint`, and `npm run typecheck` before committing.
+      4. Use Conventional Commits matching `plan.md` with `[RED]`, `[GREEN]`, `[REFACTOR]` tags where applicable and the `--trailer "Co-authored-by: Gemini
+      <gemini@users.noreply.github.com>"` trailer.
+      5. Phase 6 scope & requirements:
+         - Error handler (177–178): unknown/unexpected errors return `500` in the standard `{ error: { code: "INTERNAL_ERROR", message, details: [] } }`
+         format without leaking stack traces or internal details.
+         - Rate limiting (179–180): add rate limiting to `POST /api/auth/login` and `POST /api/auth/register` (ensure rate-limit config doesn't break
+         unrelated integration tests; e.g., configurable or per-app limiter instance).
+         - Security middleware (181): add `helmet` and `cors` configuration in `backend/src/app.ts` (CORS origin configurable via env with sensible local
+         dev default).
+         - Seed script (182): expand `prisma/seed.ts` (keeping it idempotent) to seed the admin user, sample standard users, sample events across all
+         categories (`concert`, `conference`, `sports`, `theatre`), at least one past event, and at least one sold-out event; verify `npx prisma db seed`
+         succeeds.
+         - Coverage thresholds & gap review (183–185): configure coverage thresholds in `vitest.config.ts` (>= 90% on backend services/domain), inspect
+         uncovered branches from `npm run test:coverage`, add meaningful tests for uncovered branches, and save the final backend test & coverage report
+         under `docs/test-report/backend/`.
+         - Final naming/comment pass (186) and finalise `docs/api.md` (187) to match real behaviour (including rate-limit 429 / 500 error responses).
+      6. Stop at **CHECKPOINT 6** with a summary of commits, coverage numbers, and a reminder for me to export the Phase 6 chat into `prompts/` (commit
+      188).
+
+○ Thought for 7.2s (Existing error-handler implementation already formats responses matching the required structure. Testing whether the existing code...)
+● Explored 2 files (decisions.md, plan.md)
+● Ran (git log -n 5 --oneline)
+● Explored 5 files (package.json, vitest.config.ts, app.ts, +2)
+● Ran (cd backend; npm test; if ($LASTEXITCODE -eq 0) { npm run lint }; if ($LASTEXITCODE -eq 0) { npm run typecheck })
+● Explored 1 file (api.md) (ctrl+o to expand)
+
+  Running the baseline backend test suite, lint, and typecheck before starting Phase 6.
+
+○ Thought for 37.9s (Initial hypothesis assumes global rate limit stores might collide across test suites, but isolated memory stores per limiter insta...)
+● Explored 2 files (health.test.ts, errors.ts)
+● Edited 1 file (error-handler.test.ts)
+… 9 more actions (1 read, 1 edit, 7 commands: 2 failed) …
+● Edited 2 files (rate-limit.ts, auth.routes.ts)
+● Ran (cd backend; npx vitest run tests/integration/rate-limit.test.ts; if ($LASTEXITCODE -eq 0) { npm run lint }; if ($LASTEXITCO...) (ctrl+o to expand)
+
+  Waiting for lint and typecheck to finish on the rate-limiting implementation.
+
+● Edited 1 file (rate-limit.ts)
+● Ran (cd backend; npx vitest run tests/integration/rate-limit.test.ts; if ($LASTEXITCODE -eq 0) { npm run lint }; if ($LASTEXITCO...) (ctrl+o to expand)
+
+  Verifying rate-limit tests, lint, and typecheck after switching to the named rateLimit export.
+
+○ Thought for 3.5s (Configuration template already defines the target origin. Wiring security middleware and origin policies prior to body parsing sati...)
+● Ran 2 commands (+1 · cd backend; npm install helmet cors; if ($LASTEXITCODE -eq 0) { npm install -D @types/cors })
+● Explored 2 files (backend/.env.example, TDD-Kata/.env.example)
+● Edited 1 file (app.ts)
+● Ran (cd backend; npm test; if ($LASTEXITCODE -eq 0) { npm run lint }; if ($LASTEXITCODE -eq 0) { npm run typecheck }) (ctrl+o to expand)
+
+  Running the full backend test suite, lint, and typecheck after adding helmet and cors middleware.
+
+○ Thought for 7.8s (Targeting database seeding expansion while preserving the existing signature of the administrative function to maintain test compat...)
+● Ran (git add backend/package.json backend/package-lock.json backend/src/app.ts; if ($LASTEXITCODE -eq 0) { git commit -m "chore(security): add helmet...)
+● Explored 2 files (seed.test.ts, schema.prisma)
+● Edited 2 files (seed.ts, seed.test.ts)
+● Ran (cd backend; npx vitest run tests/integration/seed.test.ts; if ($LASTEXITCODE -eq 0) { npx prisma db seed }; if ($LASTEXITCO...) (ctrl+o to expand)
+
+  Running seed tests, npx prisma db seed, lint, and typecheck.
+
+○ Thought for 4.4s (Reviewing test coverage scripts and existing configuration reveals the provider and reporters are already defined. Attempting to ad...)
+● Ran (git add backend/prisma/seed.ts backend/tests/integration/seed.test.ts; if ($LASTEXITCODE -eq 0) { git commit -m "chore(seed): seed sample events...)
+● Edited 1 file (vitest.config.ts)
+● Ran (cd backend; npm run test:coverage) (ctrl+o to expand)
+
+  Running npm run test:coverage with the new 90% lines/branches thresholds on src/services/** and src/domain/**.
+
+○ Thought for 7.1s (Uncovered branches reveal untested paths handling `Date` object inputs in date conversion utilities and specific partial update fie...)
+● Explored 1 file (.gitignore)
+● Ran (git add backend/vitest.config.ts; if ($LASTEXITCODE -eq 0) { git commit -m "chore(test): add coverage script and thresholds" -m "Configure 90% l...)
+● Explored 4 files (event.service.ts, token-service.ts, event.service.test.ts, +1)
+● Edited 2 files (event.service.test.ts, token-service.test.ts)
+● Ran (cd backend; npx vitest run tests/unit/event.service.test.ts tests/unit/token-service.test.ts; if ($LASTEXITCODE -eq 0) { np...) (ctrl+o to expand)
+
+  Running unit tests, lint, and typecheck for the newly covered branches in EventService and JwtTokenService.
+
+● Ran 2 commands (+1 · cd backend; npm run test:coverage) (ctrl+o to expand)
+
+  Running npm run test:coverage to generate the updated backend test and coverage report.
+
+○ Thought for 10.7s (Existing architecture components and utility modules maintain robust documentation and adhere cleanly to stylistic standards, rend...)
+● Edited 1 file (README.md)
+● Ran 2 commands (Copy-Item -Path "bac... · git add)
+● Explored 2 files (auth.controller.ts, booking.service.ts)
+● Edited 1 file (api.md)
+● Ran (git add docs/api.md; if ($LASTEXITCODE -eq 0) { git commit -m "docs(api): finalise API reference" -m "Document GET /health,...) (ctrl+o to expand)
+
+  CHECKPOINT 6: Phase 6 (Backend Hardening) Complete
+
+  The backend is now hardened and frozen except for bug fixes.
+
+  Commits Created
+
+  • 4009bed — test(errors): unknown errors return 500 without stack trace (passed immediately as a regression guard on
+  TDD-Kata/backend/src/middleware/error-handler.ts; verified in TDD-Kata/backend/tests/integration/error-handler.test.ts, so no separate [GREEN] commit
+  was faked)
+  • 0b88444 — test(security): auth routes are rate limited [RED] (TDD-Kata/backend/tests/integration/rate-limit.test.ts)
+  • b428f8e — feat(security): add rate limiting to login and register [GREEN] (TDD-Kata/backend/src/middleware/rate-limit.ts,
+  TDD-Kata/backend/src/routes/auth.routes.ts)
+  • 95c1bf9 — chore(security): add helmet and CORS configuration (TDD-Kata/backend/src/app.ts)
+  • 220495e — chore(seed): seed sample events, users, a past event and a sold-out event (TDD-Kata/backend/prisma/seed.ts,
+  TDD-Kata/backend/tests/integration/seed.test.ts; verified npx prisma db seed)
+  • e25ead3 — chore(test): add coverage script and thresholds (TDD-Kata/backend/vitest.config.ts)
+  • 1a471d2 — test(coverage): cover uncovered branches in EventService and JwtTokenService (TDD-Kata/backend/src/services/event.service.ts /
+  TDD-Kata/backend/tests/unit/event.service.test.ts, TDD-Kata/backend/src/utils/token-service.ts / TDD-Kata/backend/tests/unit/token-service.test.ts)
+  • 0e939d6 — docs(test): save backend test and coverage report (TDD-Kata/docs/test-report/backend/README.md,
+  TDD-Kata/docs/test-report/backend/coverage-summary.json)
+  • (Skipped empty refactor commit 186 per plan.md — naming and JSDoc comments across backend/src/ were already clean.)
+  • dfa438b — docs(api): finalise API reference (TDD-Kata/docs/api.md)
+
+  Final Backend Test & Coverage Summary (npm run test:coverage)
+
+  • Test Files: 29 passed (29)
+  • Tests: 108 passed (108)
+  • All files: 94.24% Stmts | 93.12% Branch | 96.11% Funcs | 94.24% Lines
+  • src/domain: 100.00% Stmts | 100.00% Branch | 100.00% Funcs | 100.00% Lines
+  • src/services: 100.00% Stmts | 100.00% Branch | 100.00% Funcs | 100.00% Lines

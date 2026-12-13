@@ -27,14 +27,14 @@ interface SampleEventSeed {
 
 const SAMPLE_USERS: SampleUserSeed[] = [
   {
-    name: 'Alice Sharma',
-    email: 'alice@eventbooking.local',
-    password: 'UserPassword123!',
+    name: 'Test User',
+    email: 'test@gmail.com',
+    password: 'T#123456',
   },
   {
-    name: 'Bob Verma',
-    email: 'bob@eventbooking.local',
-    password: 'UserPassword123!',
+    name: 'Test User 2',
+    email: 'test2@gmail.com',
+    password: 'T#123456',
   },
 ];
 
@@ -195,8 +195,8 @@ async function main(): Promise<void> {
   try {
     await seedDatabase(prisma, {
       name: process.env.ADMIN_NAME ?? 'System Admin',
-      email: process.env.ADMIN_EMAIL ?? 'admin@eventbooking.local',
-      password: process.env.ADMIN_PASSWORD ?? 'AdminPassword123!',
+      email: process.env.ADMIN_EMAIL ?? 'admin@gmail.com',
+      password: process.env.ADMIN_PASSWORD ?? 'A#123456',
     });
   } finally {
     await prisma.$disconnect();
