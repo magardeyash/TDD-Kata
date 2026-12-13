@@ -90,4 +90,58 @@ describe('Admin EventForm (create)', () => {
       expect(onSaved).toHaveBeenCalledTimes(1);
     });
   });
+
+  it('prefills form in edit mode and submits PUT /events/:id', async () => {
+    const user = userEvent.setup();
+    const onSaved = vi.fn();
+    let capturedBody: unknown = null;
+
+    server.use(
+      http.put(`${API_URL}/events/evt-1`, async ({ request }) => {
+        capturedBody = await request.json();
+        return HttpResponse.json({
+          id: 'evt-1',
+          eventCode: 'CON-101',
+          name: 'Indie Live Updated',
+          venue: 'Pune',
+          category: 'concert',
+          startsAt: '2027-11-01T18:30:00.000Z',
+          ticketPrice: 999,
+          seatsAvailable: 120,
+        });
+      })
+    );
+
+    render(
+      <ToastProvider>
+        <EventForm
+          initialEvent={{
+            id: 'evt-1',
+            eventCode: 'CON-101',
+            name: 'Indie Live',
+            venue: 'Pune',
+            category: 'concert',
+            startsAt: '2027-11-01T18:30:00.000Z',
+            ticketPrice: 999,
+            seatsAvailable: 120,
+          }}
+          onSaved={onSaved}
+          onCancel={vi.fn()}
+        />
+      </ToastProvider>
+    );
+
+    const nameInput = screen.getByLabelText(/event name/i) as HTMLInputElement;
+    expect(nameInput.value).toBe('Indie Live');
+    expect(screen.queryByLabelText(/seats available/i)).not.toBeInTheDocument();
+
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Indie Live Updated');
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledTimes(1);
+    });
+    expect(capturedBody).toMatchObject({ name: 'Indie Live Updated' });
+  });
 });
