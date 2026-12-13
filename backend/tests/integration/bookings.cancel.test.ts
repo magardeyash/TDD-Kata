@@ -79,4 +79,48 @@ describe('POST /api/bookings/:id/cancel', () => {
     expect(notFoundRes.status).toBe(404);
     expect(notFoundRes.body.error.code).toBe('BOOKING_NOT_FOUND');
   });
+
+  it('book, cancel, rebook cycle keeps seat counts consistent', async () => {
+    const app = createApp();
+    const adminAuth = authHeaderFor('ADMIN');
+
+    const userRes = await request(app).post('/api/auth/register').send({
+      name: 'Cycle User',
+      email: 'cycle@example.com',
+      password: 'Password123!',
+    });
+    const userAuth = authHeaderFor('USER', userRes.body.id as string);
+
+    const eventRes = await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'CYCLE-1',
+          seatsAvailable: 5,
+          startsAt: '2099-08-20T09:00:00.000Z',
+        }),
+      );
+    const eventId = eventRes.body.id as string;
+
+    const firstBook = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('Authorization', userAuth)
+      .send({ tickets: 4 });
+    expect(firstBook.status).toBe(201);
+    expect((await testPrisma.event.findUnique({ where: { id: eventId } }))?.seatsAvailable).toBe(1);
+
+    const cancel = await request(app)
+      .post(`/api/bookings/${firstBook.body.id}/cancel`)
+      .set('Authorization', userAuth);
+    expect(cancel.status).toBe(200);
+    expect((await testPrisma.event.findUnique({ where: { id: eventId } }))?.seatsAvailable).toBe(5);
+
+    const rebook = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('Authorization', userAuth)
+      .send({ tickets: 5 });
+    expect(rebook.status).toBe(201);
+    expect((await testPrisma.event.findUnique({ where: { id: eventId } }))?.seatsAvailable).toBe(0);
+  });
 });
