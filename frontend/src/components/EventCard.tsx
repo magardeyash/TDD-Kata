@@ -1,6 +1,6 @@
 import { Calendar, MapPin, Ticket } from 'lucide-react';
 import type { EventCategory, EventItem } from '../types/api';
-import { formatCurrency, formatEventDate } from '../utils/booking';
+import { formatCurrency, formatEventDate, hasEventStarted, isSoldOut } from '../utils/booking';
 
 const CATEGORY_STYLES: Record<EventCategory, string> = {
   concert: 'bg-accent-soft text-accent border-accent/20',
@@ -15,8 +15,22 @@ interface EventCardProps {
 }
 
 export function EventCard({ event, onBook }: EventCardProps) {
+  const started = hasEventStarted(event.startsAt);
+  const soldOut = isSoldOut(event.seatsAvailable);
+  const disabled = started || soldOut;
+
+  let buttonLabel = 'Book';
+  let statusReason: string | null = null;
+  if (started) {
+    buttonLabel = 'Event started';
+    statusReason = 'Booking closed';
+  } else if (soldOut) {
+    buttonLabel = 'Sold out';
+    statusReason = 'No seats remaining';
+  }
+
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-stone-300 bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-ticket">
+    <article className="relative flex flex-col justify-between rounded-2xl border border-stone-300 bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-ticket">
       <div>
         <div className="flex items-center justify-between gap-2">
           <span
@@ -56,13 +70,19 @@ export function EventCard({ event, onBook }: EventCardProps) {
           </div>
 
           {onBook && (
-            <button
-              type="button"
-              onClick={() => onBook(event)}
-              className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
-            >
-              Book
-            </button>
+            <div className="text-right">
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => onBook(event)}
+                className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-600"
+              >
+                {buttonLabel}
+              </button>
+              {statusReason && (
+                <p className="mt-1 text-[11px] font-medium text-muted">{statusReason}</p>
+              )}
+            </div>
           )}
         </div>
       </div>
