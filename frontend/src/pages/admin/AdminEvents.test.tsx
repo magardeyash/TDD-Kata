@@ -100,4 +100,61 @@ describe('AdminEvents', () => {
       await screen.findByText(/cannot delete an event with confirmed bookings/i)
     ).toBeInTheDocument();
   });
+
+  it('validates add-seats input and increments seatsAvailable', async () => {
+    const user = userEvent.setup();
+    let seats = 40;
+
+    server.use(
+      http.get(`${API_URL}/events`, () =>
+        HttpResponse.json([
+          {
+            id: 'evt-1',
+            eventCode: 'CON-101',
+            name: 'Monsoon Indie Night',
+            venue: 'Pune',
+            category: 'concert',
+            startsAt: '2027-11-01T18:30:00.000Z',
+            ticketPrice: 999,
+            seatsAvailable: seats,
+          },
+        ])
+      ),
+      http.post(`${API_URL}/events/evt-1/add-seats`, async ({ request }) => {
+        const body = (await request.json()) as { seats: number };
+        seats += body.seats;
+        return HttpResponse.json({
+          id: 'evt-1',
+          eventCode: 'CON-101',
+          name: 'Monsoon Indie Night',
+          venue: 'Pune',
+          category: 'concert',
+          startsAt: '2027-11-01T18:30:00.000Z',
+          ticketPrice: 999,
+          seatsAvailable: seats,
+        });
+      })
+    );
+
+    render(
+      <ToastProvider>
+        <AdminEvents />
+      </ToastProvider>
+    );
+
+    const seatsInput = await screen.findByLabelText(/seats to add for monsoon indie night/i);
+    await user.clear(seatsInput);
+    await user.type(seatsInput, '0');
+    await user.click(screen.getByRole('button', { name: /add seats/i }));
+
+    expect(await screen.findByText(/enter a positive whole number/i)).toBeInTheDocument();
+
+    await user.clear(seatsInput);
+    await user.type(seatsInput, '25');
+    await user.click(screen.getByRole('button', { name: /add seats/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/65 seats/i)).toBeInTheDocument();
+    });
+  });
 });
