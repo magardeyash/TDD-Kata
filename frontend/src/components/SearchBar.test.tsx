@@ -45,4 +45,29 @@ describe('SearchBar', () => {
       );
     });
   });
+
+  it('resets all filters when Clear filters button is clicked', async () => {
+    const user = userEvent.setup();
+    const onFilterChange = vi.fn();
+    render(<SearchBar onFilterChange={onFilterChange} debounceMs={10} />);
+
+    const nameInput = screen.getByLabelText(/event name/i) as HTMLInputElement;
+    await user.type(nameInput, 'Jazz');
+    expect(nameInput.value).toBe('Jazz');
+
+    await user.click(screen.getByRole('button', { name: /clear filters/i }));
+
+    expect(nameInput.value).toBe('');
+    await waitFor(() => {
+      expect(onFilterChange).toHaveBeenLastCalledWith({
+        name: '',
+        venue: '',
+        category: '',
+        dateFrom: '',
+        dateTo: '',
+        minPrice: '',
+        maxPrice: '',
+      });
+    });
+  });
 });
