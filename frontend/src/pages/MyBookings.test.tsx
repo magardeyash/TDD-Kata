@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { server } from '../test/msw';
+import { ToastProvider } from '../context/ToastContext';
+import { MyBookings } from './MyBookings';
+
+const API_URL = 'http://localhost:3000/api';
+
+describe('MyBookings page', () => {
+  it('renders bookings with status badges and event details', async () => {
+    server.use(
+      http.get(`${API_URL}/bookings/me`, () =>
+        HttpResponse.json([
+          {
+            id: 'bk-1',
+            userId: 'u-1',
+            eventId: 'evt-1',
+            tickets: 2,
+            totalPrice: 1000,
+            bookedAt: '2026-05-01T10:00:00.000Z',
+            status: 'confirmed',
+            cancelledAt: null,
+            event: {
+              id: 'evt-1',
+              eventCode: 'CON-101',
+              name: 'Monsoon Indie Night',
+              venue: 'Pune Amphitheatre',
+              category: 'concert',
+              startsAt: '2027-11-01T18:30:00.000Z',
+              ticketPrice: 500,
+            },
+          },
+          {
+            id: 'bk-2',
+            userId: 'u-1',
+            eventId: 'evt-2',
+            tickets: 1,
+            totalPrice: 750,
+            bookedAt: '2026-04-01T10:00:00.000Z',
+            status: 'cancelled',
+            cancelledAt: '2026-04-02T10:00:00.000Z',
+            event: {
+              id: 'evt-2',
+              eventCode: 'TH-202',
+              name: 'Classic Theatre Evening',
+              venue: 'Prithvi Stage',
+              category: 'theatre',
+              startsAt: '2027-12-01T18:30:00.000Z',
+              ticketPrice: 750,
+            },
+          },
+        ])
+      )
+    );
+
+    render(
+      <ToastProvider>
+        <MyBookings />
+      </ToastProvider>
+    );
+
+    expect(await screen.findByText('Monsoon Indie Night')).toBeInTheDocument();
+    expect(screen.getByText('Classic Theatre Evening')).toBeInTheDocument();
+    expect(screen.getByText(/Pune Amphitheatre/)).toBeInTheDocument();
+    expect(screen.getByText(/₹1,000/)).toBeInTheDocument();
+    expect(screen.getByText(/confirmed/i)).toBeInTheDocument();
+    expect(screen.getByText(/cancelled/i)).toBeInTheDocument();
+  });
+
+  it('shows empty state when user has no bookings', async () => {
+    server.use(http.get(`${API_URL}/bookings/me`, () => HttpResponse.json([])));
+
+    render(
+      <ToastProvider>
+        <MyBookings />
+      </ToastProvider>
+    );
+
+    expect(await screen.findByText(/no bookings yet/i)).toBeInTheDocument();
+  });
+});
