@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { ApiError } from '../../api/client';
-import { deleteEvent, fetchUpcomingEvents } from '../../api/events';
+import { addEventSeats, deleteEvent, fetchUpcomingEvents } from '../../api/events';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useToast } from '../../context/ToastContext';
 import type { EventItem } from '../../types/api';
@@ -17,6 +17,8 @@ export function AdminEvents() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<EventItem | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [seatsByEvent, setSeatsByEvent] = useState<Record<string, string>>({});
+  const [seatsError, setSeatsError] = useState<string | null>(null);
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
@@ -56,6 +58,24 @@ export function AdminEvents() {
     setEditingEvent(null);
     showToast('Event saved successfully.', 'success');
     void loadEvents();
+  }
+
+  async function handleAddSeats(event: EventItem) {
+    setSeatsError(null);
+    const raw = seatsByEvent[event.id] ?? '';
+    const count = Number(raw);
+    if (!raw || !Number.isInteger(count) || count < 1) {
+      setSeatsError('Enter a positive whole number of seats.');
+      return;
+    }
+    try {
+      await addEventSeats(event.id, count);
+      setSeatsByEvent((prev) => ({ ...prev, [event.id]: '' }));
+      showToast(`Added ${count} seats to ${event.name}.`, 'success');
+      await loadEvents();
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Failed to add seats.', 'error');
+    }
   }
 
   return (
@@ -101,6 +121,12 @@ export function AdminEvents() {
         </div>
       )}
 
+      {seatsError && (
+        <div role="alert" className="mb-4 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+          {seatsError}
+        </div>
+      )}
+
       {!loading && !error && events.length === 0 && (
         <div className="rounded-2xl border border-dashed border-stone-300 bg-surface/70 p-10 text-center">
           <p className="font-display text-lg font-semibold text-ink">No upcoming events</p>
@@ -134,6 +160,29 @@ export function AdminEvents() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  <label htmlFor={`add-seats-${event.id}`} className="sr-only">
+                    Seats to add for {event.name}
+                  </label>
+                  <input
+                    id={`add-seats-${event.id}`}
+                    type="number"
+                    min="1"
+                    placeholder="+ seats"
+                    value={seatsByEvent[event.id] ?? ''}
+                    onChange={(e) =>
+                      setSeatsByEvent((prev) => ({ ...prev, [event.id]: e.target.value }))
+                    }
+                    className="w-24 rounded-lg border border-stone-300 bg-canvas/50 px-2.5 py-1.5 text-xs text-ink"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void handleAddSeats(event)}
+                    className="rounded-lg border border-stone-300 bg-canvas px-3 py-1.5 text-xs font-semibold text-ink hover:bg-stone-200"
+                  >
+                    Add seats
+                  </button>
+                </div>
                 <button
                   type="button"
                   onClick={() => {
