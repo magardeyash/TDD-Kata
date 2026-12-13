@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { ApiError } from '../../api/client';
+import { getErrorMessage } from '../../api/client';
 import { createEvent, updateEvent } from '../../api/events';
+import { ErrorAlert } from '../../components/ErrorAlert';
 import type { EventCategory, EventItem } from '../../types/api';
 
 function toLocalDateTimeInput(iso?: string): string {
@@ -88,7 +89,7 @@ export function EventForm({ initialEvent, onSaved, onCancel }: EventFormProps) {
       }
       onSaved();
     } catch (err) {
-      setServerError(err instanceof ApiError ? err.message : 'Unable to save event.');
+      setServerError(getErrorMessage(err, 'Unable to save event.'));
     } finally {
       setSubmitting(false);
     }
@@ -104,14 +105,7 @@ export function EventForm({ initialEvent, onSaved, onCancel }: EventFormProps) {
         {initialEvent ? 'Edit Event' : 'Create New Event'}
       </h2>
 
-      {serverError && (
-        <div
-          role="alert"
-          className="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
-        >
-          {serverError}
-        </div>
-      )}
+      {serverError && <ErrorAlert message={serverError} className="mt-4" />}
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>

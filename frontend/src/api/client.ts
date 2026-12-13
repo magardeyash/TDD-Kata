@@ -21,6 +21,10 @@ export class ApiError extends Error {
   }
 }
 
+export function getErrorMessage(err: unknown, fallback: string): string {
+  return err instanceof ApiError ? err.message : fallback;
+}
+
 export function getAuthToken(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY);
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError } from '../api/client';
+import { getErrorMessage } from '../api/client';
 import {
   EMPTY_FILTERS,
   fetchUpcomingEvents,
@@ -33,7 +33,7 @@ export function Events() {
         : await fetchUpcomingEvents();
       setEvents(data);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load events.');
+      setError(getErrorMessage(err, 'Failed to load events.'));
     } finally {
       setLoading(false);
     }

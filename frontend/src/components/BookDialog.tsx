@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
-import { ApiError } from '../api/client';
+import { getErrorMessage } from '../api/client';
 import { bookEvent } from '../api/bookings';
+import { ErrorAlert } from './ErrorAlert';
 import type { EventItem } from '../types/api';
 import { computeTotalPrice, formatCurrency } from '../utils/booking';
 
@@ -34,7 +35,7 @@ export function BookDialog({ event, onClose, onSuccess }: BookDialogProps) {
       await bookEvent(event.id, tickets);
       onSuccess();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to complete booking.');
+      setError(getErrorMessage(err, 'Unable to complete booking.'));
     } finally {
       setSubmitting(false);
     }
@@ -68,14 +69,7 @@ export function BookDialog({ event, onClose, onSuccess }: BookDialogProps) {
           </button>
         </div>
 
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
-          >
-            {error}
-          </div>
-        )}
+        {error && <ErrorAlert message={error} className="mt-4" />}
 
         <div className="mt-6 rounded-xl border border-stone-200 bg-canvas/60 p-4">
           <div className="flex items-center justify-between">

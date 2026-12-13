@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { ApiError } from '../../api/client';
+import { getErrorMessage } from '../../api/client';
 import { addEventSeats, deleteEvent, fetchUpcomingEvents } from '../../api/events';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { ErrorAlert } from '../../components/ErrorAlert';
 import { useToast } from '../../context/ToastContext';
 import type { EventItem } from '../../types/api';
 import { formatCurrency, formatEventDate } from '../../utils/booking';
@@ -27,7 +28,7 @@ export function AdminEvents() {
       const data = await fetchUpcomingEvents();
       setEvents(data);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load events.');
+      setError(getErrorMessage(err, 'Failed to load events.'));
     } finally {
       setLoading(false);
     }
@@ -47,7 +48,7 @@ export function AdminEvents() {
       await loadEvents();
     } catch (err) {
       setPendingDelete(null);
-      showToast(err instanceof ApiError ? err.message : 'Failed to delete event.', 'error');
+      showToast(getErrorMessage(err, 'Failed to delete event.'), 'error');
     } finally {
       setDeleting(false);
     }
@@ -74,7 +75,7 @@ export function AdminEvents() {
       showToast(`Added ${count} seats to ${event.name}.`, 'success');
       await loadEvents();
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Failed to add seats.', 'error');
+      showToast(getErrorMessage(err, 'Failed to add seats.'), 'error');
     }
   }
 
@@ -115,17 +116,9 @@ export function AdminEvents() {
 
       {loading && <p className="text-sm text-muted">Loading events...</p>}
 
-      {!loading && error && (
-        <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">
-          {error}
-        </div>
-      )}
+      {!loading && error && <ErrorAlert message={error} />}
 
-      {seatsError && (
-        <div role="alert" className="mb-4 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-          {seatsError}
-        </div>
-      )}
+      {seatsError && <ErrorAlert message={seatsError} className="mb-4" />}
 
       {!loading && !error && events.length === 0 && (
         <div className="rounded-2xl border border-dashed border-stone-300 bg-surface/70 p-10 text-center">

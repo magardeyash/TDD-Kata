@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Calendar, MapPin, Ticket } from 'lucide-react';
-import { ApiError } from '../api/client';
+import { getErrorMessage } from '../api/client';
 import { cancelBooking, fetchMyBookings } from '../api/bookings';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../context/ToastContext';
@@ -22,7 +22,7 @@ export function MyBookings() {
       const data = await fetchMyBookings();
       setBookings(data);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load bookings.');
+      setError(getErrorMessage(err, 'Failed to load bookings.'));
     } finally {
       setLoading(false);
     }
@@ -41,7 +41,7 @@ export function MyBookings() {
       showToast('Booking cancelled and seats restored.', 'success');
       await loadBookings();
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Failed to cancel booking.', 'error');
+      showToast(getErrorMessage(err, 'Failed to cancel booking.'), 'error');
     } finally {
       setCancelling(false);
     }

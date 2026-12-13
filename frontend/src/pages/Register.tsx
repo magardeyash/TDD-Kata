@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ApiError } from '../api/client';
+import { getErrorMessage } from '../api/client';
 import { registerUser } from '../api/auth';
+import { ErrorAlert } from '../components/ErrorAlert';
 
 interface FieldErrors {
   name?: string;
@@ -49,11 +50,7 @@ export function Register() {
         state: { registeredMessage: 'Account created. Please sign in.' },
       });
     } catch (err) {
-      if (err instanceof ApiError) {
-        setServerError(err.message);
-      } else {
-        setServerError('Something went wrong. Please try again.');
-      }
+      setServerError(getErrorMessage(err, 'Something went wrong. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -68,14 +65,7 @@ export function Register() {
           Reserve seats for concerts, theatre, conferences, and sports.
         </p>
 
-        {serverError && (
-          <div
-            role="alert"
-            className="mt-5 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
-          >
-            {serverError}
-          </div>
-        )}
+        {serverError && <ErrorAlert message={serverError} className="mt-5" />}
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
           <div>

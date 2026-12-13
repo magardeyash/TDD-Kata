@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ApiError } from '../api/client';
+import { getErrorMessage } from '../api/client';
 import { loginUser } from '../api/auth';
+import { ErrorAlert } from '../components/ErrorAlert';
 import { useAuth } from '../context/AuthContext';
 
 export function Login() {
@@ -34,11 +35,7 @@ export function Login() {
       login(response.token, response.user);
       navigate(destination, { replace: true });
     } catch (err) {
-      if (err instanceof ApiError) {
-        setServerError(err.message);
-      } else {
-        setServerError('Unable to sign in. Please try again.');
-      }
+      setServerError(getErrorMessage(err, 'Unable to sign in. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -59,14 +56,7 @@ export function Login() {
           </div>
         )}
 
-        {serverError && (
-          <div
-            role="alert"
-            className="mt-5 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
-          >
-            {serverError}
-          </div>
-        )}
+        {serverError && <ErrorAlert message={serverError} className="mt-5" />}
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
           <div>
