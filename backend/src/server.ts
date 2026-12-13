@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { createApp } from './app';
 
-const DEFAULT_PORT = 4000;
+const DEFAULT_PORT = 3000;
 const port = Number(process.env.PORT) || DEFAULT_PORT;
 
 const app = createApp();
