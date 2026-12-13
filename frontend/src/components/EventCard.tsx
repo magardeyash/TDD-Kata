@@ -30,7 +30,16 @@ export function EventCard({ event, onBook }: EventCardProps) {
   }
 
   return (
-    <article className="relative flex flex-col justify-between rounded-2xl border border-stone-300 bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-ticket">
+    <article className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-stone-300 bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-ticket">
+      {(started || soldOut) && (
+        <span
+          className={`absolute right-0 top-0 rounded-bl-xl px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest ${
+            started ? 'bg-stone-700 text-white' : 'bg-amber-600 text-white'
+          }`}
+        >
+          {started ? 'Closed' : 'Sold Out'}
+        </span>
+      )}
       <div>
         <div className="flex items-center justify-between gap-2">
           <span
