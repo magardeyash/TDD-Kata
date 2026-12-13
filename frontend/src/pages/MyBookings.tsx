@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { ApiError } from '../api/client';
-import { fetchMyBookings } from '../api/bookings';
+import { cancelBooking, fetchMyBookings } from '../api/bookings';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { useToast } from '../context/ToastContext';
 import type { Booking } from '../types/api';
 import { canCancelBooking, formatCurrency, formatEventDate } from '../utils/booking';
 
 export function MyBookings() {
+  const { showToast } = useToast();
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [pendingCancel, setPendingCancel] = useState<Booking | null>(null);
+  const [cancelling, setCancelling] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,6 +31,21 @@ export function MyBookings() {
   useEffect(() => {
     void loadBookings();
   }, [loadBookings]);
+
+  async function handleConfirmCancel() {
+    if (!pendingCancel) return;
+    setCancelling(true);
+    try {
+      await cancelBooking(pendingCancel.id);
+      setPendingCancel(null);
+      showToast('Booking cancelled and seats restored.', 'success');
+      await loadBookings();
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Failed to cancel booking.', 'error');
+    } finally {
+      setCancelling(false);
+    }
+  }
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
@@ -126,6 +146,7 @@ export function MyBookings() {
                 {canCancelBooking(booking.status, booking.event?.startsAt) && (
                   <button
                     type="button"
+                    onClick={() => setPendingCancel(booking)}
                     className="mt-1 rounded-lg border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50"
                   >
                     Cancel booking
@@ -135,6 +156,17 @@ export function MyBookings() {
             </article>
           ))}
         </div>
+      )}
+
+      {pendingCancel && (
+        <ConfirmDialog
+          title="Cancel this booking?"
+          message={`You are about to cancel ${pendingCancel.tickets} ticket(s) for ${pendingCancel.event?.name ?? 'this event'}.`}
+          confirmLabel="Confirm cancel"
+          busy={cancelling}
+          onConfirm={() => void handleConfirmCancel()}
+          onCancel={() => setPendingCancel(null)}
+        />
       )}
     </main>
   );
