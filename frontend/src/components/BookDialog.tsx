@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
+import { ApiError } from '../api/client';
+import { bookEvent } from '../api/bookings';
 import type { EventItem } from '../types/api';
 import { computeTotalPrice, formatCurrency } from '../utils/booking';
 
@@ -9,9 +11,24 @@ interface BookDialogProps {
   onSuccess: () => void;
 }
 
-export function BookDialog({ event, onClose }: BookDialogProps) {
+export function BookDialog({ event, onClose, onSuccess }: BookDialogProps) {
   const [tickets, setTickets] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const total = computeTotalPrice(event.ticketPrice, tickets);
+
+  async function handleConfirm() {
+    setError(null);
+    setSubmitting(true);
+    try {
+      await bookEvent(event.id, tickets);
+      onSuccess();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Unable to complete booking.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <div
@@ -41,6 +58,15 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
           </button>
         </div>
 
+        {error && (
+          <div
+            role="alert"
+            className="mt-4 rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
+          >
+            {error}
+          </div>
+        )}
+
         <div className="mt-6 rounded-xl border border-stone-200 bg-canvas/60 p-4">
           <div className="flex items-center justify-between">
             <div>
@@ -51,7 +77,7 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
               <button
                 type="button"
                 aria-label="Decrease tickets"
-                disabled={tickets <= 1}
+                disabled={tickets <= 1 || submitting}
                 onClick={() => setTickets((prev) => Math.max(1, prev - 1))}
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-300 bg-surface text-ink transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
               >
@@ -63,7 +89,7 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
               <button
                 type="button"
                 aria-label="Increase tickets"
-                disabled={tickets >= event.seatsAvailable}
+                disabled={tickets >= event.seatsAvailable || submitting}
                 onClick={() => setTickets((prev) => Math.min(event.seatsAvailable, prev + 1))}
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-300 bg-surface text-ink transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
               >
@@ -90,9 +116,11 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
           </button>
           <button
             type="button"
-            className="rounded-lg bg-accent px-5 py-2 text-sm font-semibold text-white hover:bg-accent-hover"
+            disabled={submitting}
+            onClick={() => void handleConfirm()}
+            className="rounded-lg bg-accent px-5 py-2 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
           >
-            Confirm booking
+            {submitting ? 'Booking...' : 'Confirm booking'}
           </button>
         </div>
       </div>

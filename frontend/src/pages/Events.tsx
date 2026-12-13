@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '../api/client';
-import { EMPTY_FILTERS, fetchUpcomingEvents, searchEvents, type EventSearchFilters } from '../api/events';
+import {
+  EMPTY_FILTERS,
+  fetchUpcomingEvents,
+  searchEvents,
+  type EventSearchFilters,
+} from '../api/events';
+import { BookDialog } from '../components/BookDialog';
 import { EventCard } from '../components/EventCard';
 import { SearchBar } from '../components/SearchBar';
+import { useToast } from '../context/ToastContext';
 import type { EventItem } from '../types/api';
 
 function hasActiveFilters(filters: EventSearchFilters): boolean {
@@ -10,8 +17,10 @@ function hasActiveFilters(filters: EventSearchFilters): boolean {
 }
 
 export function Events() {
+  const { showToast } = useToast();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [filters, setFilters] = useState<EventSearchFilters>(EMPTY_FILTERS);
+  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,6 +42,13 @@ export function Events() {
   useEffect(() => {
     void loadEvents(filters);
   }, [filters, loadEvents]);
+
+  function handleBookSuccess() {
+    const bookedName = selectedEvent?.name ?? 'event';
+    setSelectedEvent(null);
+    showToast(`Booking confirmed for ${bookedName}!`, 'success');
+    void loadEvents(filters);
+  }
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -84,9 +100,17 @@ export function Events() {
       {!loading && !error && events.length > 0 && (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
-            <EventCard key={event.id} event={event} />
+            <EventCard key={event.id} event={event} onBook={setSelectedEvent} />
           ))}
         </div>
+      )}
+
+      {selectedEvent && (
+        <BookDialog
+          event={selectedEvent}
+          onClose={() => setSelectedEvent(null)}
+          onSuccess={handleBookSuccess}
+        />
       )}
     </main>
   );

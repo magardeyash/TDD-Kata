@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '../test/msw';
+import { ToastProvider } from '../context/ToastContext';
 import { Events } from './Events';
 
 const API_URL = 'http://localhost:3000/api';
@@ -26,7 +27,11 @@ describe('Events dashboard', () => {
       )
     );
 
-    render(<Events />);
+    render(
+      <ToastProvider>
+        <Events />
+      </ToastProvider>
+    );
 
     expect(screen.getByLabelText(/loading events/i)).toBeInTheDocument();
     expect(await screen.findByText('Monsoon Indie Night')).toBeInTheDocument();
@@ -35,7 +40,11 @@ describe('Events dashboard', () => {
   it('shows empty state when no events are returned', async () => {
     server.use(http.get(`${API_URL}/events`, () => HttpResponse.json([])));
 
-    render(<Events />);
+    render(
+      <ToastProvider>
+        <Events />
+      </ToastProvider>
+    );
 
     expect(await screen.findByText(/no upcoming events/i)).toBeInTheDocument();
   });
@@ -67,7 +76,11 @@ describe('Events dashboard', () => {
       })
     );
 
-    render(<Events />);
+    render(
+      <ToastProvider>
+        <Events />
+      </ToastProvider>
+    );
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/service unavailable/i);
     await user.click(screen.getByRole('button', { name: /retry/i }));
@@ -114,7 +127,11 @@ describe('Events dashboard', () => {
       })
     );
 
-    render(<Events />);
+    render(
+      <ToastProvider>
+        <Events />
+      </ToastProvider>
+    );
 
     expect(await screen.findByText(/10 seats left/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^book$/i }));
