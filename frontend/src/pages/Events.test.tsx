@@ -76,4 +76,52 @@ describe('Events dashboard', () => {
       expect(screen.getByText('Systems Summit')).toBeInTheDocument();
     });
   });
+
+  it('books an event, shows confirmation toast, and refreshes the list', async () => {
+    const user = userEvent.setup();
+    let seats = 10;
+
+    server.use(
+      http.get(`${API_URL}/events`, () =>
+        HttpResponse.json([
+          {
+            id: 'evt-1',
+            eventCode: 'CON-101',
+            name: 'Monsoon Indie Night',
+            venue: 'Pune Amphitheatre',
+            category: 'concert',
+            startsAt: '2027-11-01T18:30:00.000Z',
+            ticketPrice: 500,
+            seatsAvailable: seats,
+          },
+        ])
+      ),
+      http.post(`${API_URL}/events/evt-1/book`, () => {
+        seats = 8;
+        return HttpResponse.json(
+          {
+            id: 'bk-1',
+            userId: 'u-1',
+            eventId: 'evt-1',
+            tickets: 2,
+            totalPrice: 1000,
+            bookedAt: '2026-06-01T10:00:00.000Z',
+            status: 'confirmed',
+            cancelledAt: null,
+          },
+          { status: 201 }
+        );
+      })
+    );
+
+    render(<Events />);
+
+    expect(await screen.findByText(/10 seats left/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^book$/i }));
+    await user.click(screen.getByRole('button', { name: /increase tickets/i }));
+    await user.click(screen.getByRole('button', { name: /confirm booking/i }));
+
+    expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument();
+    expect(await screen.findByText(/8 seats left/i)).toBeInTheDocument();
+  });
 });
