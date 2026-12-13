@@ -41,3 +41,42 @@ export function searchEvents(filters: EventSearchFilters): Promise<EventItem[]> 
   const query = params.toString();
   return apiRequest<EventItem[]>(query ? `/events/search?${query}` : '/events/search');
 }
+
+export interface CreateEventPayload {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  startsAt: string;
+  ticketPrice: number;
+  seatsAvailable: number;
+}
+
+export type UpdateEventPayload = Partial<Omit<CreateEventPayload, 'seatsAvailable'>>;
+
+export function createEvent(payload: CreateEventPayload): Promise<EventItem> {
+  return apiRequest<EventItem>('/events', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateEvent(id: string, payload: UpdateEventPayload): Promise<EventItem> {
+  return apiRequest<EventItem>(`/events/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteEvent(id: string): Promise<void> {
+  return apiRequest<void>(`/events/${id}`, {
+    method: 'DELETE',
+  });
+}
+
+export function addEventSeats(id: string, seats: number): Promise<EventItem> {
+  return apiRequest<EventItem>(`/events/${id}/add-seats`, {
+    method: 'POST',
+    body: JSON.stringify({ seats }),
+  });
+}
