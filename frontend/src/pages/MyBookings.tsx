@@ -3,7 +3,7 @@ import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { ApiError } from '../api/client';
 import { fetchMyBookings } from '../api/bookings';
 import type { Booking } from '../types/api';
-import { formatCurrency, formatEventDate } from '../utils/booking';
+import { canCancelBooking, formatCurrency, formatEventDate } from '../utils/booking';
 
 export function MyBookings() {
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -123,6 +123,14 @@ export function MyBookings() {
                     {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}
                   </span>
                 </p>
+                {canCancelBooking(booking.status, booking.event?.startsAt) && (
+                  <button
+                    type="button"
+                    className="mt-1 rounded-lg border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50"
+                  >
+                    Cancel booking
+                  </button>
+                )}
               </div>
             </article>
           ))}
