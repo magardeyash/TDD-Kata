@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
 import { ApiError } from '../api/client';
 import { bookEvent } from '../api/bookings';
@@ -16,6 +16,16 @@ export function BookDialog({ event, onClose, onSuccess }: BookDialogProps) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const total = computeTotalPrice(event.ticketPrice, tickets);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !submitting) {
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, submitting]);
 
   async function handleConfirm() {
     setError(null);

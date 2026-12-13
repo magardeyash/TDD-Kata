@@ -86,6 +86,7 @@ export function Register() {
               id="register-name"
               type="text"
               autoComplete="name"
+              aria-invalid={Boolean(fieldErrors.name)}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="mt-1.5 w-full rounded-lg border border-stone-300 bg-canvas/50 px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
@@ -103,6 +104,7 @@ export function Register() {
               id="register-email"
               type="email"
               autoComplete="email"
+              aria-invalid={Boolean(fieldErrors.email)}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="mt-1.5 w-full rounded-lg border border-stone-300 bg-canvas/50 px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
@@ -120,6 +122,7 @@ export function Register() {
               id="register-password"
               type="password"
               autoComplete="new-password"
+              aria-invalid={Boolean(fieldErrors.password)}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="mt-1.5 w-full rounded-lg border border-stone-300 bg-canvas/50 px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
