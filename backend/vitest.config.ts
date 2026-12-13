@@ -12,6 +12,16 @@ export default defineConfig({
       reporter: ['text', 'html', 'json-summary'],
       include: ['src/**/*.ts'],
       exclude: ['src/server.ts'],
+      thresholds: {
+        'src/services/**/*.ts': {
+          lines: 90,
+          branches: 90,
+        },
+        'src/domain/**/*.ts': {
+          lines: 90,
+          branches: 90,
+        },
+      },
     },
   },
 });
