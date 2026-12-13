@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { EMPTY_FILTERS, type EventSearchFilters } from '../api/events';
 import { useDebounce } from '../hooks/useDebounce';
 import type { EventCategory } from '../types/api';
@@ -27,9 +27,19 @@ export function SearchBar({ onFilterChange, debounceMs = 250 }: SearchBarProps) 
       aria-label="Search events"
       className="mb-8 rounded-2xl border border-stone-300 bg-surface p-4 shadow-sm sm:p-5"
     >
-      <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
-        <Search className="h-4 w-4 text-accent" aria-hidden="true" />
-        <span>Find Events</span>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
+          <Search className="h-4 w-4 text-accent" aria-hidden="true" />
+          <span>Find Events</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setFilters(EMPTY_FILTERS)}
+          className="inline-flex items-center gap-1 rounded-md border border-stone-300 px-2.5 py-1 text-xs font-medium text-ink transition hover:bg-stone-100"
+        >
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
+          Clear filters
+        </button>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
