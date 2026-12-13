@@ -40,4 +40,38 @@ describe('DELETE /api/events/:id', () => {
     expect(secondDelete.status).toBe(404);
     expect(secondDelete.body.error.code).toBe('EVENT_NOT_FOUND');
   });
+
+  it('rejects deleting an event with 409 when confirmed bookings exist', async () => {
+    const app = createApp();
+    const adminAuth = authHeaderFor('ADMIN');
+
+    const userRes = await request(app).post('/api/auth/register').send({
+      name: 'Booker',
+      email: 'booker@example.com',
+      password: 'Password123!',
+    });
+    const userAuth = authHeaderFor('USER', userRes.body.id as string);
+
+    const created = await request(app)
+      .post('/api/events')
+      .set('Authorization', adminAuth)
+      .send(
+        buildCreateEventInput({
+          eventCode: 'DEL-CONF-1',
+          startsAt: '2099-08-20T09:00:00.000Z',
+        }),
+      );
+    const eventId = created.body.id as string;
+
+    await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('Authorization', userAuth)
+      .send({ tickets: 1 });
+
+    const deleteRes = await request(app)
+      .delete(`/api/events/${eventId}`)
+      .set('Authorization', adminAuth);
+    expect(deleteRes.status).toBe(409);
+    expect(deleteRes.body.error.code).toBe('EVENT_HAS_CONFIRMED_BOOKINGS');
+  });
 });
