@@ -79,4 +79,80 @@ describe('MyBookings page', () => {
 
     expect(await screen.findByText(/no bookings yet/i)).toBeInTheDocument();
   });
+
+  it('shows Cancel button only for confirmed bookings of events that have not started', async () => {
+    server.use(
+      http.get(`${API_URL}/bookings/me`, () =>
+        HttpResponse.json([
+          {
+            id: 'bk-upcoming',
+            userId: 'u-1',
+            eventId: 'evt-1',
+            tickets: 1,
+            totalPrice: 500,
+            bookedAt: '2026-05-01T10:00:00.000Z',
+            status: 'confirmed',
+            cancelledAt: null,
+            event: {
+              id: 'evt-1',
+              eventCode: 'CON-101',
+              name: 'Upcoming Show',
+              venue: 'Pune',
+              category: 'concert',
+              startsAt: '2027-11-01T18:30:00.000Z',
+              ticketPrice: 500,
+            },
+          },
+          {
+            id: 'bk-past',
+            userId: 'u-1',
+            eventId: 'evt-2',
+            tickets: 1,
+            totalPrice: 500,
+            bookedAt: '2020-01-01T10:00:00.000Z',
+            status: 'confirmed',
+            cancelledAt: null,
+            event: {
+              id: 'evt-2',
+              eventCode: 'CON-102',
+              name: 'Past Show',
+              venue: 'Mumbai',
+              category: 'concert',
+              startsAt: '2020-02-01T18:30:00.000Z',
+              ticketPrice: 500,
+            },
+          },
+          {
+            id: 'bk-cancelled',
+            userId: 'u-1',
+            eventId: 'evt-3',
+            tickets: 1,
+            totalPrice: 500,
+            bookedAt: '2026-05-01T10:00:00.000Z',
+            status: 'cancelled',
+            cancelledAt: '2026-05-02T10:00:00.000Z',
+            event: {
+              id: 'evt-3',
+              eventCode: 'CON-103',
+              name: 'Cancelled Show',
+              venue: 'Delhi',
+              category: 'concert',
+              startsAt: '2027-12-01T18:30:00.000Z',
+              ticketPrice: 500,
+            },
+          },
+        ])
+      )
+    );
+
+    render(
+      <ToastProvider>
+        <MyBookings />
+      </ToastProvider>
+    );
+
+    expect(await screen.findByText('Upcoming Show')).toBeInTheDocument();
+    const cancelButtons = screen.getAllByRole('button', { name: /cancel booking/i });
+    expect(cancelButtons).toHaveLength(1);
+  });
 });
