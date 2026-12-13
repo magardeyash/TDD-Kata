@@ -45,5 +45,6 @@ export interface EventRepository {
   create(input: CreateEventData): Promise<Event>;
   update(id: string, data: UpdateEventData): Promise<Event>;
   addSeats(id: string, seats: number): Promise<Event>;
+  hasConfirmedBookings(eventId: string): Promise<boolean>;
   delete(id: string): Promise<void>;
 }

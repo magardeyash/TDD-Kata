@@ -114,9 +114,17 @@ export class PrismaEventRepository implements EventRepository {
     return toDomainEvent(record);
   }
 
-  async delete(id: string): Promise<void> {
-    await this.prisma.event.delete({
-      where: { id },
+  async hasConfirmedBookings(eventId: string): Promise<boolean> {
+    const count = await this.prisma.booking.count({
+      where: { eventId, status: 'confirmed' },
     });
+    return count > 0;
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.booking.deleteMany({ where: { eventId: id, status: 'cancelled' } }),
+      this.prisma.event.delete({ where: { id } }),
+    ]);
   }
 }

@@ -134,6 +134,10 @@ export class FakeEventRepository implements EventRepository {
     return updated;
   }
 
+  async hasConfirmedBookings(_eventId: string): Promise<boolean> {
+    return false;
+  }
+
   async delete(id: string): Promise<void> {
     this.events = this.events.filter((event) => event.id !== id);
   }

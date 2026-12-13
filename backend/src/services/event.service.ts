@@ -94,10 +94,16 @@ export class EventService {
   }
 
   /**
-   * Deletes an existing event by id.
+   * Deletes an existing event by id if it has no confirmed bookings.
    */
   async delete(id: string): Promise<void> {
     await this.requireEvent(id);
+    if (await this.events.hasConfirmedBookings(id)) {
+      throw new ConflictError(
+        'Cannot delete an event with confirmed bookings',
+        'EVENT_HAS_CONFIRMED_BOOKINGS',
+      );
+    }
     await this.events.delete(id);
   }
 
