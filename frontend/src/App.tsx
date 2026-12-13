@@ -5,6 +5,7 @@ import { ToastProvider } from './context/ToastContext';
 import { Events } from './pages/Events';
 import { Login } from './pages/Login';
 import { MyBookings } from './pages/MyBookings';
+import { NotFound } from './pages/NotFound';
 import { Register } from './pages/Register';
 import { AdminEvents } from './pages/admin/AdminEvents';
 import { AdminRoute, ProtectedRoute } from './routes/guards';
@@ -28,6 +29,8 @@ export function App() {
             <Route element={<AdminRoute />}>
               <Route path="/admin/events" element={<AdminEvents />} />
             </Route>
+
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
       </ToastProvider>

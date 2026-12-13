@@ -43,7 +43,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-ticket ${
+            className={`animate-toast-in flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-ticket ${
               toast.kind === 'error'
                 ? 'border-red-300 bg-red-50 text-red-900'
                 : 'border-emerald-300 bg-emerald-50 text-emerald-900'
