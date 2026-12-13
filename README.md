@@ -194,7 +194,29 @@ Not deployed (local setup verified via `npm run dev` and Playwright E2E smoke te
 
 ## 8. My AI Usage
 
-_To be completed in the next commit._
+### Tools Used
+
+- **Gemini (Antigravity CLI / Gemini models)** — used as a TDD pair-programming assistant across Phases 0–8, attributed via `Co-authored-by: Gemini <gemini@users.noreply.github.com>` on AI-assisted commits.
+
+### How AI Was Used (Concrete Examples)
+
+1. **Test-First Drafting (RED):**
+   - Drafted unit tests for domain rules (`backend/tests/unit/booking-rules.test.ts`), service boundaries (`AuthService`, `EventService`, `BookingService`), and API integration tests (`Supertest` against SQLite).
+   - Drafted React Testing Library + MSW component tests (`frontend/src/components/BookDialog.test.tsx`, `SearchBar.test.tsx`, `MyBookings.test.tsx`, `AdminEvents.test.tsx`).
+2. **Minimal Implementation & Refactoring (GREEN / REFACTOR):**
+   - Implemented layered services, Zod schemas, Prisma repositories, and `PrismaTransactionRunner` (`backend/src/repositories/transaction-runner.ts`) to satisfy each failing test without over-building.
+   - Extracted shared helpers and deduplicated form/API logic in both backend and frontend refactor commits.
+3. **E2E Verification & Documentation:**
+   - Generated the Playwright E2E smoke test (`e2e/booking.spec.ts`), automated screenshot capture, and test report summaries.
+
+### Verification & Human Oversight
+
+- Every AI-generated test and implementation slice was verified by running `vitest`, `eslint`, and `tsc --noEmit` locally before committing.
+- **Issues caught and resolved during pairing:**
+  - **SQLite write contention (`R7`):** Under 20 parallel booking requests, SQLite raised transient lock errors; this was diagnosed and resolved in `PrismaTransactionRunner` with in-process write serialization and retry handling while preserving atomic conditional SQL updates.
+  - **Cross-process dev runner on Windows:** `scripts/dev.mjs` initially inherited `stdin` for both child processes, causing Vite to stall; switching to `stdio: ['ignore', 'pipe', 'pipe']` resolved simultaneous startup.
+  - **Default port alignment:** Aligned `backend/src/server.ts` and `.env.example` default `PORT` (`3000`) with `frontend/src/api/client.ts` (`http://localhost:3000/api`).
+- Unedited AI session exports are preserved in [`prompts/`](prompts/README.md).
 
 ---
 
