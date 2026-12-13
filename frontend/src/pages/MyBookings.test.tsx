@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '../test/msw';
 import { ToastProvider } from '../context/ToastContext';
@@ -154,5 +155,65 @@ describe('MyBookings page', () => {
     expect(await screen.findByText('Upcoming Show')).toBeInTheDocument();
     const cancelButtons = screen.getAllByRole('button', { name: /cancel booking/i });
     expect(cancelButtons).toHaveLength(1);
+  });
+
+  it('opens confirmation dialog, cancels booking, and refreshes list', async () => {
+    const user = userEvent.setup();
+    let status: 'confirmed' | 'cancelled' = 'confirmed';
+
+    server.use(
+      http.get(`${API_URL}/bookings/me`, () =>
+        HttpResponse.json([
+          {
+            id: 'bk-1',
+            userId: 'u-1',
+            eventId: 'evt-1',
+            tickets: 2,
+            totalPrice: 1000,
+            bookedAt: '2026-05-01T10:00:00.000Z',
+            status,
+            cancelledAt: status === 'cancelled' ? '2026-05-02T10:00:00.000Z' : null,
+            event: {
+              id: 'evt-1',
+              eventCode: 'CON-101',
+              name: 'Upcoming Show',
+              venue: 'Pune',
+              category: 'concert',
+              startsAt: '2027-11-01T18:30:00.000Z',
+              ticketPrice: 500,
+            },
+          },
+        ])
+      ),
+      http.post(`${API_URL}/bookings/bk-1/cancel`, () => {
+        status = 'cancelled';
+        return HttpResponse.json({
+          id: 'bk-1',
+          userId: 'u-1',
+          eventId: 'evt-1',
+          tickets: 2,
+          totalPrice: 1000,
+          bookedAt: '2026-05-01T10:00:00.000Z',
+          status: 'cancelled',
+          cancelledAt: '2026-05-02T10:00:00.000Z',
+        });
+      })
+    );
+
+    render(
+      <ToastProvider>
+        <MyBookings />
+      </ToastProvider>
+    );
+
+    await user.click(await screen.findByRole('button', { name: /cancel booking/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /confirm cancel/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/^cancelled$/i)).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
   });
 });
