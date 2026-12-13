@@ -1,6 +1,7 @@
 # API Reference
 
 All responses are JSON. Unless noted as **public**, endpoints require `Authorization: Bearer <token>`.
+Security headers are applied via `helmet`, and CORS is configured via `CORS_ORIGIN`.
 
 ## Error Format
 
@@ -13,6 +14,17 @@ All responses are JSON. Unless noted as **public**, endpoints require `Authoriza
   }
 }
 ```
+
+Unexpected server errors return `500 Internal Server Error` with `code: "INTERNAL_ERROR"` and a generic message without stack traces or internal details.
+
+## Health
+
+### `GET /health` (public)
+
+Returns service health status.
+
+**Responses:**
+- `200 OK` — `{ "status": "ok" }`.
 
 ## Authentication
 
@@ -34,6 +46,7 @@ Registers a new standard `USER` account. Any `role` field in the request body is
 - `201 Created` — Public user object (`id`, `name`, `email`, `role`, `createdAt`; never includes `passwordHash`).
 - `400 Bad Request` — `VALIDATION_ERROR` with field-level `details`.
 - `409 Conflict` — `EMAIL_ALREADY_EXISTS` when the email (case-insensitive) is already registered.
+- `429 Too Many Requests` — `RATE_LIMIT_EXCEEDED` when authentication rate limits are exceeded.
 
 ### `POST /api/auth/login` (public)
 
@@ -52,6 +65,7 @@ Authenticates a user and returns a signed JWT.
 - `200 OK` — `{ "token": "<jwt>", "user": { ... } }`.
 - `400 Bad Request` — `VALIDATION_ERROR` with field-level `details`.
 - `401 Unauthorized` — `INVALID_CREDENTIALS` for unknown email or wrong password.
+- `429 Too Many Requests` — `RATE_LIMIT_EXCEEDED` when authentication rate limits are exceeded.
 
 ## Events
 
