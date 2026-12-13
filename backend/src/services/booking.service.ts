@@ -1,6 +1,4 @@
 import { Booking, BookingWithEvent } from '../domain/booking';
-import { assertBookingCancellable } from '../domain/booking-rules';
-import { NotFoundError } from '../domain/errors';
 import { BookingRepository } from '../repositories/booking.repository';
 import { EventRepository } from '../repositories/event.repository';
 import { Clock, SystemClock } from '../utils/clock';
@@ -17,7 +15,7 @@ export interface BookEventInput {
 export class BookingService {
   constructor(
     private readonly bookings: BookingRepository,
-    private readonly events: EventRepository,
+    private readonly _events: EventRepository,
     private readonly clock: Clock = new SystemClock(),
   ) {}
 
@@ -41,22 +39,13 @@ export class BookingService {
   }
 
   /**
-   * Cancels a confirmed booking owned by the caller before the event starts (R5).
+   * Cancels a confirmed booking atomically, restoring seats once (R5).
    */
   async cancel(bookingId: string, userId: string): Promise<Booking> {
-    const now = this.clock.now();
-    const booking = await this.bookings.findById(bookingId);
-    if (!booking) {
-      throw new NotFoundError('Booking not found', 'BOOKING_NOT_FOUND');
-    }
-    const event = await this.events.findById(booking.eventId);
-    if (!event) {
-      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
-    }
-    assertBookingCancellable(booking, userId, event.startsAt, now);
-
-    const cancelled = await this.bookings.markCancelled(bookingId, now);
-    await this.events.addSeats(booking.eventId, booking.tickets);
-    return cancelled;
+    return this.bookings.cancelAtomically({
+      bookingId,
+      userId,
+      now: this.clock.now(),
+    });
   }
 }

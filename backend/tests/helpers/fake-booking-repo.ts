@@ -1,5 +1,6 @@
 import { Booking, BookingWithEvent } from '../../src/domain/booking';
 import {
+  assertBookingCancellable,
   assertEventBookable,
   calculateBookingTotal,
   validateTicketCount,
@@ -7,6 +8,7 @@ import {
 import { NotFoundError } from '../../src/domain/errors';
 import {
   AtomicBookInput,
+  AtomicCancelInput,
   BookingRepository,
   CreateBookingData,
 } from '../../src/repositories/booking.repository';
@@ -70,6 +72,24 @@ export class FakeBookingRepository implements BookingRepository {
     };
     this.bookings[index] = updated;
     return updated;
+  }
+
+  async cancelAtomically(input: AtomicCancelInput): Promise<Booking> {
+    if (!this.events) {
+      throw new Error('FakeEventRepository is required for cancelAtomically');
+    }
+    const booking = await this.findById(input.bookingId);
+    if (!booking) {
+      throw new NotFoundError('Booking not found', 'BOOKING_NOT_FOUND');
+    }
+    const event = await this.events.findById(booking.eventId);
+    if (!event) {
+      throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+    }
+    assertBookingCancellable(booking, input.userId, event.startsAt, input.now);
+    const cancelled = await this.markCancelled(input.bookingId, input.now);
+    await this.events.addSeats(booking.eventId, booking.tickets);
+    return cancelled;
   }
 
   async findByUserId(userId: string): Promise<BookingWithEvent[]> {
