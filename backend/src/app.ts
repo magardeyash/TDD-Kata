@@ -1,4 +1,6 @@
+import cors from 'cors';
 import express, { Express } from 'express';
+import helmet from 'helmet';
 import { AuthController } from './controllers/auth.controller';
 import { BookingController } from './controllers/booking.controller';
 import { EventController } from './controllers/event.controller';
@@ -23,6 +25,9 @@ import { JwtTokenService } from './utils/token-service';
  */
 export function createApp(): Express {
   const app = express();
+  const corsOrigin = process.env.CORS_ORIGIN ?? 'http://localhost:5173';
+  app.use(helmet());
+  app.use(cors({ origin: corsOrigin, credentials: true }));
   app.use(express.json());
 
   const prisma = getPrismaClient();
