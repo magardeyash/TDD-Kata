@@ -159,4 +159,23 @@ describe('EventService', () => {
     const stored = await eventRepo.findById(created.id);
     expect(stored?.seatsAvailable).toBe(20);
   });
+
+  it('update applies venue, category, and Date startsAt fields', async () => {
+    const eventRepo = new FakeEventRepository();
+    const service = new EventService(eventRepo);
+    const created = await service.create(
+      buildCreateEventInput({ eventCode: 'UPD-FIELDS' }),
+    );
+    const nextDate = new Date('2027-12-01T19:00:00.000Z');
+
+    const updated = await service.update(created.id, {
+      venue: '  New Stadium  ',
+      category: 'sports',
+      startsAt: nextDate,
+    });
+
+    expect(updated.venue).toBe('New Stadium');
+    expect(updated.category).toBe('sports');
+    expect(updated.startsAt).toEqual(nextDate);
+  });
 });

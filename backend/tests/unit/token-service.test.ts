@@ -30,4 +30,13 @@ describe('JwtTokenService', () => {
 
     expect(() => tokenService.verify(expired)).toThrow(UnauthorizedError);
   });
+
+  it('throws UnauthorizedError when token payload lacks userId or role', () => {
+    const tokenService = new JwtTokenService('test-secret-key', '1h');
+    const missingRole = jwt.sign({ userId: 'user-123' }, 'test-secret-key');
+    const stringPayload = jwt.sign('plain-string', 'test-secret-key');
+
+    expect(() => tokenService.verify(missingRole)).toThrow('Invalid authentication token');
+    expect(() => tokenService.verify(stringPayload)).toThrow('Invalid authentication token');
+  });
 });
