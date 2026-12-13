@@ -132,6 +132,7 @@ Deletes an event by ID.
 - `401 Unauthorized` — Missing or invalid JWT.
 - `403 Forbidden` — Caller does not have `ADMIN` role.
 - `404 Not Found` — `EVENT_NOT_FOUND`.
+- `409 Conflict` — `EVENT_HAS_CONFIRMED_BOOKINGS` when the event has confirmed bookings.
 
 ### `POST /api/events/:id/add-seats` (`ADMIN` only)
 
@@ -172,3 +173,22 @@ Books `tickets` seats for an upcoming event atomically, snapshotting `totalPrice
 - `401 Unauthorized` — Missing or invalid JWT.
 - `404 Not Found` — `EVENT_NOT_FOUND`.
 - `409 Conflict` — `INSUFFICIENT_SEATS` (requested tickets exceed `seatsAvailable` or sold out) or `EVENT_ALREADY_STARTED` (`startsAt <= now`).
+
+### `GET /api/bookings/me` (authenticated)
+
+Returns all bookings for the authenticated user, sorted newest first (`bookedAt` descending), each including an `event` summary object (`id`, `eventCode`, `name`, `venue`, `category`, `startsAt`, `ticketPrice`).
+
+**Responses:**
+- `200 OK` — Array of user booking objects with `event` summaries (`[]` if none).
+- `401 Unauthorized` — Missing or invalid JWT.
+
+### `POST /api/bookings/:id/cancel` (authenticated, owner only)
+
+Atomically cancels a `confirmed` booking before the event starts, setting `status` to `cancelled`, recording `cancelledAt`, and restoring `tickets` to `event.seatsAvailable`.
+
+**Responses:**
+- `200 OK` — Updated cancelled booking object.
+- `401 Unauthorized` — Missing or invalid JWT.
+- `403 Forbidden` — `FORBIDDEN` when caller is not the booking owner.
+- `404 Not Found` — `BOOKING_NOT_FOUND`.
+- `409 Conflict` — `BOOKING_ALREADY_CANCELLED` or `EVENT_ALREADY_STARTED`.
