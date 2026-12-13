@@ -1,7 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/client';
-import { createEvent } from '../../api/events';
+import { createEvent, updateEvent } from '../../api/events';
 import type { EventCategory, EventItem } from '../../types/api';
+
+function toLocalDateTimeInput(iso?: string): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 interface EventFormProps {
   initialEvent?: EventItem | null;
@@ -23,7 +31,7 @@ export function EventForm({ initialEvent, onSaved, onCancel }: EventFormProps) {
   const [name, setName] = useState(initialEvent?.name ?? '');
   const [venue, setVenue] = useState(initialEvent?.venue ?? '');
   const [category, setCategory] = useState<EventCategory>(initialEvent?.category ?? 'concert');
-  const [startsAt, setStartsAt] = useState('');
+  const [startsAt, setStartsAt] = useState(() => toLocalDateTimeInput(initialEvent?.startsAt));
   const [ticketPrice, setTicketPrice] = useState(
     initialEvent ? String(initialEvent.ticketPrice) : ''
   );
@@ -62,15 +70,22 @@ export function EventForm({ initialEvent, onSaved, onCancel }: EventFormProps) {
 
     setSubmitting(true);
     try {
-      await createEvent({
+      const commonPayload = {
         eventCode: eventCode.trim(),
         name: name.trim(),
         venue: venue.trim(),
         category,
         startsAt: new Date(startsAt).toISOString(),
         ticketPrice: Number(ticketPrice),
-        seatsAvailable: Number(seatsAvailable),
-      });
+      };
+      if (initialEvent) {
+        await updateEvent(initialEvent.id, commonPayload);
+      } else {
+        await createEvent({
+          ...commonPayload,
+          seatsAvailable: Number(seatsAvailable),
+        });
+      }
       onSaved();
     } catch (err) {
       setServerError(err instanceof ApiError ? err.message : 'Unable to save event.');
