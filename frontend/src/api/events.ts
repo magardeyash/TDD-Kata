@@ -11,6 +11,16 @@ export interface EventSearchFilters {
   maxPrice?: string;
 }
 
+export const EMPTY_FILTERS: EventSearchFilters = {
+  name: '',
+  venue: '',
+  category: '',
+  dateFrom: '',
+  dateTo: '',
+  minPrice: '',
+  maxPrice: '',
+};
+
 export function fetchUpcomingEvents(): Promise<EventItem[]> {
   return apiRequest<EventItem[]>('/events');
 }
