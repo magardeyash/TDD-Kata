@@ -25,9 +25,18 @@ import { JwtTokenService } from './utils/token-service';
  */
 export function createApp(): Express {
   const app = express();
-  const corsOrigin = process.env.CORS_ORIGIN ?? 'http://localhost:5173';
+  const rawCorsOrigin = process.env.CORS_ORIGIN ?? 'http://localhost:5173';
+  const corsOrigins = rawCorsOrigin
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
   app.use(helmet());
-  app.use(cors({ origin: corsOrigin, credentials: true }));
+  app.use(
+    cors({
+      origin: corsOrigins.includes('*') ? true : corsOrigins,
+      credentials: true,
+    }),
+  );
   app.use(express.json());
 
   const prisma = getPrismaClient();
